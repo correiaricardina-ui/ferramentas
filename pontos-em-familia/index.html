@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pontos em Família — Ricardina Correia</title>
-<meta name="description" content="Placar familiar de tarefas, metas e prémios. Ricardina Correia, Psicologia Pediátrica.">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="description" content="Ferramenta de acompanhamento familiar. Ricardina Correia, Psicologia Pediátrica.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pontos">
 <meta name="theme-color" content="#F6F7FA">
@@ -3503,6 +3505,25 @@ ReactDOM.createRoot(document.getElementById("raiz")).render(React.createElement(
 
 <script>
 /* Manifesto gerado no próprio ficheiro: permite ao Android instalar como app. */
+(function () {
+  const icone = document.querySelector('link[rel="icon"]').href;
+  const manifesto = {
+    name: "Pontos em Família", short_name: "Pontos",
+    description: "Placar familiar de tarefas, metas e prémios.",
+    start_url: ".", display: "standalone",
+    background_color: "#F6F7FA", theme_color: "#F6F7FA",
+    icons: [
+      { src: icone, sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: icone, sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(manifesto)], { type: "application/json" }));
+  const el = document.createElement("link"); el.rel = "manifest"; el.href = url;
+  document.head.appendChild(el);
+})();
+</script>
+
+<script>
 (function () {
   const icone = document.querySelector('link[rel="icon"]').href;
   const manifesto = {
