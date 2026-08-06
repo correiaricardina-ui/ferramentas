@@ -1,4 +1,0 @@
-# Ferramentas clínicas de acompanhamento familiar.
-# Entregues caso a caso em consulta; não se destinam a pesquisa pública.
-User-agent: *
-Disallow: /
