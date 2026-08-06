@@ -53,3 +53,44 @@ dependências externas, não indexável.
 
 A partir de `fonte.jsx`, com o mesmo processo da ferramenta Pontos em Família: Babel em modo
 clássico, Tailwind CLI limitado às classes usadas, React embebido.
+
+## Ficheiros da pasta
+
+| Ficheiro | O que é |
+|---|---|
+| `index.html` | A aplicação, autónoma |
+| `fonte.jsx` | O código legível de onde o HTML é gerado |
+| `README.md` | Este documento — notas técnicas e clínicas |
+| `CHANGELOG.md` | Registo de versões |
+| `Entre-Irmaos-para-os-pais.docx` | Ficha a entregar às famílias em consulta, em Word |
+
+**A ficha traz o endereço impresso e em código QR.** Uma linha em branco para escrever à mão
+perde-se e transcreve-se mal. O QR aponta para
+`https://correiaricardina-ui.github.io/ferramentas/entre-irmaos/` — se o endereço mudar, o QR tem
+de ser gerado outra vez.
+
+## Ícone da app
+
+Duas figuras de alturas diferentes, lado a lado, em magenta `#E24B78` e turquesa `#12A594`, sobre
+quadrado branco com cantos a 22% da largura. Gera-se com `python3 icone.py`, que produz `icone.png`
+e `icone.svg`.
+
+**As duas etiquetas de ícone têm de ser PNG.** O `apple-touch-icon` porque o iPhone não aceita SVG
+— mostraria uma miniatura cinzenta da página em vez do ícone. O `rel="icon"` porque o manifesto de
+Android, gerado no fim do `index.html`, lê essa etiqueta e declara-a como PNG de 512×512; um SVG ali
+tornaria o manifesto inválido.
+
+### Sistema de ícones entre ferramentas
+
+O que distingue as apps no ecrã principal é a **silhueta**, e só depois a cor. A família das
+silhuetas circulares fica reservada ao Pontos em Família, que é a ferramenta principal e a única
+policromática. Cada ferramenta nova usa **uma silhueta não circular** e **uma só cor**.
+
+| Ferramenta | Silhueta | Cor |
+|---|---|---|
+| Pontos em Família | anel de quatro arcos | as quatro acentuações |
+| Entre Irmãos | duas figuras lado a lado | magenta `#E24B78` + turquesa `#12A594` |
+| Agenda escolar e mochila | mochila | roxo `#7B5BD6` |
+| Rotina da manhã e da noite | sol e lua | laranja `#D97008` |
+| Vamos conversar sobre…? | balão de fala | azul `#2E6FB7` |
+| Escada da coragem | degraus | verde `#4D8B31` |
