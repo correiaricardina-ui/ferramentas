@@ -20,6 +20,12 @@ Até aos 7 anos a app conta os pontos **por dia**; a partir dos 8, **por semana*
 idade e alterável por criança. Nas idades mais novas: meta baixa (20 a 40), prémio da meta muito
 concreto e um prémio de loja barato ao alcance de dois ou três dias.
 
+## Ficha de acompanhamento
+
+A ferramenta é entregue com `Pontos-em-Familia-para-os-pais.docx`, com o endereço impresso e em
+código QR, a instalação passo a passo, o raciocínio clínico por trás de cada opção de desenho, e o
+Resumo como via de partilha.
+
 ## Como se entrega a uma família
 
 1. Enviar o endereço da app (GitHub Pages). Não se envia o ficheiro: sem endereço fixo, o iPhone não
@@ -47,6 +53,39 @@ concreto e um prémio de loja barato ao alcance de dois ou três dias.
 - Avatares construídos (pele, cabelo, expressão, óculos, fundo) ou ícone à escolha.
 - Alternância entre esquema de telemóvel e ecrã largo (esta só a partir de 900 px).
 
+## Fundamento
+
+**Mecanismo:** economia de fichas — reforço positivo contingente e imediato, com um símbolo
+intermédio (os pontos) trocável por reforços combinados com a família, e custo de resposta
+limitado nas penalizações.
+
+**O que a evidência sustenta:** sistemas de fichas bem construídos aumentam comportamentos-alvo em
+casa e na escola, sobretudo quando os alvos são poucos, descritos como comportamentos observáveis,
+e o reforço chega depressa. O envolvimento da criança na escolha das listas e dos prémios é parte
+do procedimento, não cortesia.
+
+**O que a evidência não sustenta:** nada nesta app está validado como intervenção, e o suporte ser
+digital em vez de um quadro na parede não tem apoio empírico próprio. Os valores por omissão das
+tarefas e das penalizações são um ajuste por raciocínio clínico, não por dados — estão para rever
+com uso real, e a v1.2 di-lo. O limiar dos 8 anos entre ritmo diário e semanal é decisão clínica,
+não achado empírico. A app nunca afirma que funciona.
+
+## Fronteira com a avaliação
+
+Os lançamentos guardam data, tipo, comportamento e valor: é um registo comportamental fino, e é a
+parte desta ferramenta que mais se aproxima de um instrumento. Fica do lado das **ferramentas** por
+três razões, e as três têm de se manter.
+
+**Os dados servem à família primeiro.** O placar existe para a criança se ver a si própria, não
+para produzir medidas.
+
+**A partilha é voluntária e por texto.** O Resumo é escrito em português corrido, lido pelos pais
+antes de sair, e a app não conhece o meu contacto. Chega-me, por isso, necessariamente incompleto —
+e não deve ser lido como frequência real de comportamentos.
+
+**Nada é apresentado como medida da criança.** As contagens de metas cumpridas levam denominador
+explícito — «2 de 3 semanas» — e nunca percentagem. Uma percentagem parece uma cotação, e não é.
+
 ## Decisões de desenho que não devem ser revertidas sem pensar
 
 - **Penalizações descrevem comportamentos, não rotulam a criança.**
@@ -57,6 +96,9 @@ concreto e um prémio de loja barato ao alcance de dois ou três dias.
 - **Sem variação de corpo, peso ou altura nos avatares.**
 - **A loja não é bloqueada em semanas de meta falhada.** Evita a dupla perda.
 - **O número sugerido de tarefas orienta, não bloqueia.** Bloquear levaria a juntar tarefas numa só.
+- **A contagem de metas cumpridas nunca recua.** Mostra-se «2 de 3 semanas», não «2 semanas
+  seguidas». Uma sequência que se parte apaga o que a criança construiu, e faz uma semana má valer
+  mais do que as boas todas.
 - **O limiar dos 8 anos é decisão clínica**, não técnica. Rever com dados de uso real.
 - **Não há versão para o telemóvel da criança.** Sem sincronização, um placar desatualizado é pior
   do que nenhum. A consulta faz-se com os pais ao lado.
@@ -107,6 +149,6 @@ famílias perdem o acesso aos seus dados.
 ## Identidade das ferramentas
 
 Logótipo Ricardina Correia no cabeçalho, no arranque, no rodapé e no resumo. Azul `#9FB6D0` reservado
-à autoria. Ícone de app próprio por ferramenta — quadrado branco, cantos a 22%, traço a 11,5% da
+à autoria. Ícone de app próprio por ferramenta — quadrado branco, cantos a 22%, traço a cerca de 11% da
 largura — para se distinguirem no ecrã principal. Português europeu, botões com verbos de ação,
 comportamentos descritos em vez de pessoas rotuladas.

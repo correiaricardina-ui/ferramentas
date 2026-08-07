@@ -5,6 +5,26 @@ a ferramenta.
 
 ---
 
+## v1.9 — 6 de agosto de 2026
+
+- **A contagem de metas cumpridas deixa de ser uma sequência.** Onde dizia «3 semanas seguidas»,
+  passa a dizer **«3 de 5 semanas com a meta cumprida»** — no placar, no ecrã de celebração e no
+  Resumo. Uma sequência que se parte apaga o que a criança construiu: uma semana falhada valia mais
+  do que todas as boas anteriores, e isso contradizia a regra da casa de que o progresso só sobe.
+  A nova contagem nunca recua e traz denominador explícito, que é o que o Resumo precisa para não
+  parecer uma cotação.
+  **Não há perda de dados:** a contagem é calculada a partir dos lançamentos que já existem, e
+  placares antigos passam a mostrá-la sem qualquer conversão.
+- **Ficha para os pais** em Word, com o endereço impresso e em código QR, instalação em iPhone e
+  Android, o raciocínio clínico por trás do desenho, e o Resumo como via de partilha. Era a única
+  ferramenta sem documento de acompanhamento.
+- **README:** secções novas de **Fundamento** — o mecanismo emprestado e os seus limites — e de
+  **Fronteira com a avaliação**. Corrigido o traço do ícone de 11,5% para cerca de 11%, alinhando
+  com as instruções do projeto.
+- Nenhuma alteração ao funcionamento dos pontos, das metas, da loja ou das rondas.
+
+---
+
 ## v1.8 — 4 de agosto de 2026
 
 - **Sugestão do número de tarefas por criança.** Cada pessoa na aba Família mostra quantas tarefas

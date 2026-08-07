@@ -343,12 +343,12 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 })();
 </script>
 <script>
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
   useState,
   useEffect,
   useMemo
 } = React;
-
 /* ------------------------------------------------------------------ *
  *  PONTOS EM FAMÍLIA — placar doméstico para os 5 aos 14
  * ------------------------------------------------------------------ */
@@ -917,14 +917,32 @@ function pontosDaSemana(eventos, memberId, n) {
   return pontosEntre(eventos, memberId, inicioSemanaHa(n), inicioSemanaHa(n - 1));
 }
 
-/* quantas semanas completas seguidas cumpriu a meta, sem contar a atual */
-function seguidas(eventos, memberId, meta) {
-  if (!meta) return 0;
-  let n = 0;
+/* Quantas semanas completas cumpriram a meta, e quantas foram observadas.
+   Substituiu a contagem de semanas SEGUIDAS na v1.9: uma sequência que se
+   parte apaga o que a criança construiu, e uma semana má passava a valer
+   mais do que as boas todas. Esta contagem só sobe, e traz denominador. */
+function cumpridasSemanas(eventos, memberId, meta) {
+  if (!meta) return {
+    n: 0,
+    de: 0
+  };
+  const meus = eventos.filter(e => e.memberId === memberId);
+  if (!meus.length) return {
+    n: 0,
+    de: 0
+  };
+  const primeiro = Math.min(...meus.map(e => e.ts));
+  let n = 0,
+    de = 0;
   for (let i = 1; i <= 26; i++) {
-    if (pontosDaSemana(eventos, memberId, i) >= meta) n++;else break;
+    if (inicioSemanaHa(i - 1) <= primeiro) break;
+    de++;
+    if (pontosDaSemana(eventos, memberId, i) >= meta) n++;
   }
-  return n;
+  return {
+    n,
+    de
+  };
 }
 function semanasParaPoupar(falta, meta) {
   if (!meta || meta <= 0 || falta <= 0) return null;
@@ -946,13 +964,28 @@ function inicioDiaHa(n) {
 function pontosDoDia(eventos, memberId, n) {
   return pontosEntre(eventos, memberId, inicioDiaHa(n), inicioDiaHa(n - 1));
 }
-function seguidasDias(eventos, memberId, meta) {
-  if (!meta) return 0;
-  let n = 0;
+function cumpridasDias(eventos, memberId, meta) {
+  if (!meta) return {
+    n: 0,
+    de: 0
+  };
+  const meus = eventos.filter(e => e.memberId === memberId);
+  if (!meus.length) return {
+    n: 0,
+    de: 0
+  };
+  const primeiro = Math.min(...meus.map(e => e.ts));
+  let n = 0,
+    de = 0;
   for (let i = 1; i <= 60; i++) {
-    if (pontosDoDia(eventos, memberId, i) >= meta) n++;else break;
+    if (inicioDiaHa(i - 1) <= primeiro) break;
+    de++;
+    if (pontosDoDia(eventos, memberId, i) >= meta) n++;
   }
-  return n;
+  return {
+    n,
+    de
+  };
 }
 function sugerirMetaDia(eventos, memberId) {
   const vals = [1, 2, 3, 4, 5, 6, 7].map(i => pontosDoDia(eventos, memberId, i)).filter(v => v > 0);
@@ -1339,14 +1372,14 @@ function ConstrutorAvatar({
     },
     "aria-label": `Cor de cabelo ${i + 1}`
   }))), /*#__PURE__*/React.createElement(FilaOpcoes, {
-    titulo: "Expressão"
+    titulo: "Express\xE3o"
   }, EXPRESSOES.map(e => /*#__PURE__*/React.createElement("button", {
     key: e.id,
     onClick: () => muda("expressao", e.id),
     className: "px-3 py-2 rounded-full text-sm",
     style: botao(valor.expressao === e.id)
   }, e.nome))), /*#__PURE__*/React.createElement(FilaOpcoes, {
-    titulo: "Óculos"
+    titulo: "\xD3culos"
   }, OCULOS.map(o => /*#__PURE__*/React.createElement("button", {
     key: o.id,
     onClick: () => muda("oculos", o.id),
@@ -1383,7 +1416,7 @@ function EscolhaFigura({
     },
     className: "flex-1 py-2 rounded-full text-sm font-bold",
     style: aba(via === "icone")
-  }, "Escolher ícone")), via === "avatar" ? /*#__PURE__*/React.createElement(ConstrutorAvatar, {
+  }, "Escolher \xEDcone")), via === "avatar" ? /*#__PURE__*/React.createElement(ConstrutorAvatar, {
     valor: av || avatarAoAcaso(),
     onChange: onAv,
     cor: cor
@@ -1399,7 +1432,7 @@ function EscolhaFigura({
     style: {
       color: C.dim
     }
-  }, "Um ícone é mais rápido de escolher e resolve bem para os adultos da casa.")), /*#__PURE__*/React.createElement("div", {
+  }, "Um \xEDcone \xE9 mais r\xE1pido de escolher e resolve bem para os adultos da casa.")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-2"
   }, ICONES.map(ic => /*#__PURE__*/React.createElement("button", {
     key: ic,
@@ -1444,21 +1477,6 @@ function App() {
   const [tab, setTab] = useState("ranking");
   const [periodo, setPeriodo] = useState("ronda");
   const [toast, setToast] = useState(null);
-  const [largo, setLargo] = useState(() => {
-    try {
-      return localStorage.getItem("pf:largo") === "1";
-    } catch (e) {
-      return false;
-    }
-  });
-  const trocarEcra = () => {
-    setLargo(v => {
-      try {
-        localStorage.setItem("pf:largo", v ? "0" : "1");
-      } catch (e) {/* segue */}
-      return !v;
-    });
-  };
   const [festa, setFesta] = useState(null);
   const ler = async cod => {
     if (!window.storage) throw new Error("sem armazenamento");
@@ -1644,7 +1662,13 @@ function App() {
       bonus,
       diario,
       pontos: diario ? pontosDoDia(data.events, member.id, 0) : pontosDaSemana(data.events, member.id, 0),
-      seguidos: (diario ? seguidasDias(data.events, member.id, Number(member.meta) || 0) : seguidas(data.events, member.id, Number(member.meta) || 0)) + 1
+      cumpridas: (() => {
+        const c = diario ? cumpridasDias(data.events, member.id, Number(member.meta) || 0) : cumpridasSemanas(data.events, member.id, Number(member.meta) || 0);
+        return {
+          n: c.n + 1,
+          de: c.de + 1
+        }; // inclui o período que se acabou de fechar
+      })()
     });
   };
   const anular = id => guardar({
@@ -1707,16 +1731,14 @@ function App() {
       }
     }, "Ricardina Correia"), /*#__PURE__*/React.createElement("div", {
       className: "text-sm"
-    }, "A carregar o placar…"));
+    }, "A carregar o placar\u2026"));
   }
   return /*#__PURE__*/React.createElement("div", {
     className: "min-h-screen pb-28",
     style: {
       background: C.ink,
       color: C.lilac,
-      fontFamily: BODY,
-      maxWidth: largo ? 1120 : 560,
-      margin: "0 auto"
+      fontFamily: BODY
     }
   }, /*#__PURE__*/React.createElement("style", null, `
         @keyframes subir { from { transform: translateY(14px); opacity: 0 } to { transform: none; opacity: 1 } }
@@ -1756,23 +1778,14 @@ function App() {
       letterSpacing: "0.16em",
       color: C.steel
     }
-  }, "Psicologia Pediátrica")), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-2 shrink-0"
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: trocarEcra,
-    className: "hidden sm:block px-3 py-2 rounded-full text-xs font-bold",
-    style: {
-      border: `1px solid ${C.edge}`,
-      color: C.dim
-    }
-  }, largo ? "Telemóvel" : "Ecrã largo"), /*#__PURE__*/React.createElement("img", {
+  }, "Psicologia Pedi\xE1trica")), /*#__PURE__*/React.createElement("img", {
     src: MARCA,
     alt: "",
-    className: "anim w-11",
+    className: "anim w-11 shrink-0",
     style: {
       opacity: 0.9
     }
-  }))), /*#__PURE__*/React.createElement("h1", {
+  })), /*#__PURE__*/React.createElement("h1", {
     className: "text-3xl mt-4 leading-none",
     style: {
       fontFamily: DISPLAY,
@@ -1780,12 +1793,12 @@ function App() {
       letterSpacing: "-0.01em",
       color: C.lilac
     }
-  }, "Pontos em família"), /*#__PURE__*/React.createElement("p", {
+  }, "Pontos em fam\xEDlia"), /*#__PURE__*/React.createElement("p", {
     className: "text-sm mt-2",
     style: {
       color: C.dim
     }
-  }, "\"O placar cá de casa. Cada tarefa soma; o que fica por cumprir desconta.\""), /*#__PURE__*/React.createElement("div", {
+  }, "\"O placar c\xE1 de casa. Cada tarefa soma; o que fica por cumprir desconta.\""), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-1 mt-4"
   }, [C.magenta, C.tangerine, C.lime, C.sky].map(c => /*#__PURE__*/React.createElement("span", {
     key: c,
@@ -1806,30 +1819,23 @@ function App() {
     className: "font-bold text-sm"
   }, toast.nome), /*#__PURE__*/React.createElement("div", {
     className: "text-sm"
-  }, toast.texto)), festa && /*#__PURE__*/React.createElement(Festa, {
-    ...festa,
+  }, toast.texto)), festa && /*#__PURE__*/React.createElement(Festa, _extends({}, festa, {
     fechar: () => setFesta(null)
-  }), /*#__PURE__*/React.createElement("main", {
-    className: largo ? "px-4" : "px-4 space-y-4",
-    style: largo && typeof window !== "undefined" && window.innerWidth >= 900 ? {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 16,
-      alignItems: "start"
-    } : undefined
+  })), /*#__PURE__*/React.createElement("main", {
+    className: "px-4 space-y-4"
   }, data.members.length === 0 && tab !== "familia" && /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement("p", {
     className: "mb-3",
     style: {
       color: C.lilac
     }
-  }, "Ainda não há ninguém no placar. Comece por juntar a família."), /*#__PURE__*/React.createElement("button", {
+  }, "Ainda n\xE3o h\xE1 ningu\xE9m no placar. Comece por juntar a fam\xEDlia."), /*#__PURE__*/React.createElement("button", {
     onClick: () => setTab("familia"),
     className: "px-4 py-3 rounded-2xl font-bold",
     style: {
       background: C.lime,
       color: C.ink
     }
-  }, "Juntar a família")), tab === "ranking" && data.members.length > 0 && /*#__PURE__*/React.createElement(Ranking, {
+  }, "Juntar a fam\xEDlia")), tab === "ranking" && data.members.length > 0 && /*#__PURE__*/React.createElement(Ranking, {
     ranking: ranking,
     periodo: periodo,
     setPeriodo: setPeriodo,
@@ -1861,13 +1867,10 @@ function App() {
     semArmazenamento: semArmazenamento,
     fecharRonda: fecharRonda
   }), /*#__PURE__*/React.createElement("footer", {
-    className: "pt-4 pb-2 flex flex-col items-center gap-2 text-center",
-    style: largo ? {
-      gridColumn: "1 / -1"
-    } : undefined
+    className: "pt-4 pb-2 flex flex-col items-center gap-2 text-center"
   }, /*#__PURE__*/React.createElement("img", {
     src: MARCA,
-    alt: "Ricardina Correia — Psicologia Pediátrica",
+    alt: "Ricardina Correia \u2014 Psicologia Pedi\xE1trica",
     className: "w-16",
     style: {
       opacity: 0.75
@@ -1884,7 +1887,7 @@ function App() {
       letterSpacing: "0.16em",
       color: C.steel
     }
-  }, "Psicologia Pediátrica"), /*#__PURE__*/React.createElement("div", {
+  }, "Psicologia Pedi\xE1trica"), /*#__PURE__*/React.createElement("div", {
     className: "text-xs max-w-xs",
     style: {
       color: C.dim
@@ -1893,9 +1896,7 @@ function App() {
     className: "fixed bottom-0 left-0 right-0 flex",
     style: {
       background: C.deep,
-      borderTop: `2px solid ${C.edge}`,
-      maxWidth: largo ? 1120 : 560,
-      margin: "0 auto"
+      borderTop: `2px solid ${C.edge}`
     }
   }, [["ranking", "🏆", "Placar"], ["pontuar", "➕", "Pontuar"], ["premios", "🎁", "Prémios"], ["familia", "👨‍👩‍👧", "Família"]].map(([id, ic, label]) => /*#__PURE__*/React.createElement("button", {
     key: id,
@@ -1918,7 +1919,7 @@ function Festa({
   bonus,
   diario,
   pontos,
-  seguidos,
+  cumpridas,
   fechar
 }) {
   const cores = [C.magenta, C.tangerine, C.lime, C.sky, membro.color];
@@ -1985,27 +1986,27 @@ function Festa({
     }
   }, membro.name, " fez ", pontos, " pontos"), /*#__PURE__*/React.createElement("div", {
     className: "flex justify-center gap-2 mt-4 flex-wrap"
-  }, seguidos > 1 && /*#__PURE__*/React.createElement("span", {
+  }, cumpridas && cumpridas.de > 1 && /*#__PURE__*/React.createElement("span", {
     className: "px-3 py-2 rounded-full text-xs font-bold",
     style: {
       background: C.deep,
       color: C.lilac,
       border: `1px solid ${C.edge}`
     }
-  }, seguidos, " ", diario ? "dias" : "semanas", " seguidos"), bonus > 0 && /*#__PURE__*/React.createElement("span", {
+  }, cumpridas.n, " de ", cumpridas.de, " ", diario ? "dias" : "semanas", " com a meta cumprida"), bonus > 0 && /*#__PURE__*/React.createElement("span", {
     className: "px-3 py-2 rounded-full text-xs font-bold",
     style: {
       background: C.lime,
       color: C.ink
     }
-  }, "+", bonus, " de bónus")), membro.premioMeta && /*#__PURE__*/React.createElement("div", {
+  }, "+", bonus, " de b\xF3nus")), membro.premioMeta && /*#__PURE__*/React.createElement("div", {
     className: "mt-4 rounded-2xl p-3 text-sm",
     style: {
       background: C.deep,
       border: `2px solid ${C.lime}`,
       color: C.lilac
     }
-  }, "🎁 ", membro.premioMeta), /*#__PURE__*/React.createElement("button", {
+  }, "\uD83C\uDF81 ", membro.premioMeta), /*#__PURE__*/React.createElement("button", {
     onClick: fechar,
     className: "w-full mt-5 py-3 rounded-2xl font-bold",
     style: {
@@ -2059,7 +2060,7 @@ function Ranking({
     }
   }, /*#__PURE__*/React.createElement(Titulo, {
     nota: periodo === "ronda" ? `desde ${dataCurta(inicioRonda)}` : periodo === "semana" ? "de segunda a domingo" : null
-  }, "Pódio"), /*#__PURE__*/React.createElement("div", {
+  }, "P\xF3dio"), /*#__PURE__*/React.createElement("div", {
     className: "flex items-end justify-center gap-3 pt-2"
   }, ordemVisual.map(p => {
     const pos = pódio.indexOf(p);
@@ -2099,7 +2100,7 @@ function Ranking({
       }
     }, p.pontos)));
   }))), /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement(Titulo, {
-    nota: "pontos no período · saldo para prémios"
+    nota: "pontos no per\xEDodo \xB7 saldo para pr\xE9mios"
   }, metas ? "Totais" : "Classificação"), /*#__PURE__*/React.createElement("ul", {
     className: "space-y-2"
   }, lista.map((p, i) => /*#__PURE__*/React.createElement("li", {
@@ -2131,7 +2132,7 @@ function Ranking({
     style: {
       color: C.dim
     }
-  }, p.age, " anos · saldo ", p.saldo)), /*#__PURE__*/React.createElement("span", {
+  }, p.age, " anos \xB7 saldo ", p.saldo)), /*#__PURE__*/React.createElement("span", {
     className: "text-2xl",
     style: {
       fontFamily: DISPLAY,
@@ -2145,12 +2146,12 @@ function Ranking({
     ronda: ronda
   }), /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement(Titulo, {
     nota: eventos.length ? "toque para anular" : null
-  }, "Últimos lançamentos"), eventos.length === 0 ? /*#__PURE__*/React.createElement("p", {
+  }, "\xDAltimos lan\xE7amentos"), eventos.length === 0 ? /*#__PURE__*/React.createElement("p", {
     className: "text-sm",
     style: {
       color: C.dim
     }
-  }, "Ainda nada registado. Vá a Pontuar e marque a primeira tarefa.") : /*#__PURE__*/React.createElement("ul", {
+  }, "Ainda nada registado. V\xE1 a Pontuar e marque a primeira tarefa.") : /*#__PURE__*/React.createElement("ul", {
     className: "space-y-2"
   }, eventos.slice(0, 12).map(e => {
     const m = nomePor(e.memberId);
@@ -2167,7 +2168,7 @@ function Ranking({
       style: {
         color: m ? m.color : C.lilac
       }
-    }, m ? m.name : "—"), " · ", e.label), /*#__PURE__*/React.createElement("div", {
+    }, m ? m.name : "—"), " \xB7 ", e.label), /*#__PURE__*/React.createElement("div", {
       className: "text-xs",
       style: {
         color: C.dim
@@ -2203,7 +2204,7 @@ function Metas({
       background: C.deep
     }
   }, /*#__PURE__*/React.createElement(Titulo, {
-    nota: "por dia ou por semana, conforme a criança"
+    nota: "por dia ou por semana, conforme a crian\xE7a"
   }, "Metas"), /*#__PURE__*/React.createElement("div", {
     className: "space-y-4"
   }, membros.map(m => {
@@ -2220,7 +2221,7 @@ function Metas({
       p: pontosDaSemana(eventos, m.id, n)
     }));
     const escala = Math.max(meta || 10, atual, ...historico.map(h => h.p), 10) * 1.15;
-    const streak = diario ? seguidasDias(eventos, m.id, meta) : seguidas(eventos, m.id, meta);
+    const cump = diario ? cumpridasDias(eventos, m.id, meta) : cumpridasSemanas(eventos, m.id, meta);
     const unidade = diario ? "dias" : "semanas";
     const entregue = eventos.some(e => e.kind === "meta" && e.memberId === m.id && e.ts >= (diario ? inicioDiaHa(0) : inicioSemanaHa(0)));
     return /*#__PURE__*/React.createElement("div", {
@@ -2304,7 +2305,7 @@ function Metas({
       style: {
         color: conseguiu ? C.lime : C.dim
       }
-    }, conseguiu ? streak > 0 ? `Meta cumprida — ${streak + 1} ${unidade} seguidos` : diario ? "Meta cumprida hoje" : "Meta cumprida esta semana" : `Faltam ${meta - atual} pontos` + (streak > 0 ? ` · ${streak} ${unidade} seguidos cumpridos` : "")), /*#__PURE__*/React.createElement("div", {
+    }, conseguiu ? cump.de > 0 ? `Meta cumprida — ${cump.n + 1} de ${cump.de + 1} ${unidade}` : diario ? "Meta cumprida hoje" : "Meta cumprida esta semana" : `Faltam ${meta - atual} pontos` + (cump.de > 0 ? ` · ${cump.n} de ${cump.de} ${unidade} com a meta cumprida` : "")), /*#__PURE__*/React.createElement("div", {
       className: "relative flex items-end gap-1 mt-3",
       style: {
         height: 34
@@ -2401,8 +2402,8 @@ function Resumo({
       if (p.meta) {
         const diario = ritmoDe(p) === "dia";
         const agora = diario ? pontosDoDia(eventos, p.id, 0) : pontosDaSemana(eventos, p.id, 0);
-        const seq = diario ? seguidasDias(eventos, p.id, p.meta) : seguidas(eventos, p.id, p.meta);
-        linhas.push(`  Meta ${diario ? "diária" : "semanal"}: ${p.meta} · ${diario ? "hoje" : "esta semana"} ${agora}` + (seq > 0 ? ` · ${seq} ${diario ? "dias" : "semanas"} seguidos com a meta cumprida` : ""));
+        const cump = diario ? cumpridasDias(eventos, p.id, p.meta) : cumpridasSemanas(eventos, p.id, p.meta);
+        linhas.push(`  Meta ${diario ? "diária" : "semanal"}: ${p.meta} · ${diario ? "hoje" : "esta semana"} ${agora}` + (cump.de > 0 ? ` · meta cumprida em ${cump.n} de ${cump.de} ${diario ? "dias" : "semanas"}` : ""));
       }
       linhas.push(`  Tarefas cumpridas: ${tarefas.length}` + (tarefas.length ? ` (${maisFrequentes(tarefas, 3)})` : ""));
       linhas.push(`  Penalizações: ${penal.length} (${perdidos} pontos)` + (penal.length ? ` (${maisFrequentes(penal, 3)})` : ""));
@@ -2433,13 +2434,13 @@ function Resumo({
   };
   const podePartilhar = typeof navigator !== "undefined" && !!navigator.share;
   return /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement(Titulo, {
-    nota: "com base no período escolhido"
+    nota: "com base no per\xEDodo escolhido"
   }, "Resumo"), /*#__PURE__*/React.createElement("p", {
     className: "text-sm mb-3",
     style: {
       color: C.dim
     }
-  }, "Junta o que correu bem e o que se repetiu, em texto. O resumo não sai daqui sozinho — se acharem útil, podem enviá-lo à psicóloga que acompanha o caso."), /*#__PURE__*/React.createElement("div", {
+  }, "Junta o que correu bem e o que se repetiu, em texto. O resumo n\xE3o sai daqui sozinho \u2014 se acharem \xFAtil, podem envi\xE1-lo \xE0 psic\xF3loga que acompanha o caso."), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-2 flex-wrap mb-3"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => setSobre("familia"),
@@ -2449,7 +2450,7 @@ function Resumo({
       color: sobre === "familia" ? C.ink : C.dim,
       border: `1px solid ${sobre === "familia" ? C.lilac : C.edge}`
     }
-  }, "Família toda"), ranking.map(p => /*#__PURE__*/React.createElement("button", {
+  }, "Fam\xEDlia toda"), ranking.map(p => /*#__PURE__*/React.createElement("button", {
     key: p.id,
     onClick: () => setSobre(p.id),
     className: "px-3 py-2 rounded-full text-xs font-bold",
@@ -2553,7 +2554,7 @@ function Pontuar({
     type: "checkbox",
     checked: todas,
     onChange: e => setTodas(e.target.checked)
-  }), "Mostrar também as tarefas fora da idade de ", membro.name), /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement(Titulo, {
+  }), "Mostrar tamb\xE9m as tarefas fora da idade de ", membro.name), /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement(Titulo, {
     nota: `${membro.age} anos`
   }, modo === "task" ? "Tarefas" : "O que não correu bem"), modo === "task" && !todas && lista.length > sugestaoTarefas(membro.age).max + 2 && /*#__PURE__*/React.createElement("p", {
     className: "text-xs mb-3 rounded-xl px-3 py-2",
@@ -2561,7 +2562,7 @@ function Pontuar({
       background: "#FDF0E3",
       color: C.tangerine
     }
-  }, "São ", lista.length, " tarefas à vista. Para ", membro.age, " anos costumam chegar", " ", sugestaoTarefas(membro.age).min, " a ", sugestaoTarefas(membro.age).max, " — em Família podem pôr as restantes em pausa e retomá-las depois."), /*#__PURE__*/React.createElement("ul", {
+  }, "S\xE3o ", lista.length, " tarefas \xE0 vista. Para ", membro.age, " anos costumam chegar", " ", sugestaoTarefas(membro.age).min, " a ", sugestaoTarefas(membro.age).max, " \u2014 em Fam\xEDlia podem p\xF4r as restantes em pausa e retom\xE1-las depois."), /*#__PURE__*/React.createElement("ul", {
     className: "space-y-2"
   }, lista.map(it => /*#__PURE__*/React.createElement("li", {
     key: it.id
@@ -2588,7 +2589,7 @@ function Pontuar({
     style: {
       color: C.dim
     }
-  }, "Nenhuma tarefa disponível para ", membro.name, ". Ative a caixa acima ou crie uma nova em Família."))));
+  }, "Nenhuma tarefa dispon\xEDvel para ", membro.name, ". Ative a caixa acima ou crie uma nova em Fam\xEDlia."))));
 }
 
 /* ---------------------------- PRÉMIOS ---------------------------- */
@@ -2634,7 +2635,7 @@ function Premios({
     style: {
       color: C.dim
     }
-  }, "Saldo disponível"), /*#__PURE__*/React.createElement("div", {
+  }, "Saldo dispon\xEDvel"), /*#__PURE__*/React.createElement("div", {
     className: "text-5xl",
     style: {
       fontFamily: DISPLAY,
@@ -2645,9 +2646,9 @@ function Premios({
     style: {
       color: C.dim
     }
-  }, "Trocar um prémio gasta saldo, mas não faz perder lugar no placar da semana.")), /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement(Titulo, {
+  }, "Trocar um pr\xE9mio gasta saldo, mas n\xE3o faz perder lugar no placar da semana.")), /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement(Titulo, {
     nota: meta ? `estimativa com base na meta de ${meta} por semana` : null
-  }, "Loja de prémios"), /*#__PURE__*/React.createElement("ul", {
+  }, "Loja de pr\xE9mios"), /*#__PURE__*/React.createElement("ul", {
     className: "space-y-2"
   }, data.catalog.rewards.filter(r => !r.arquivado && (!r.so || r.so.length === 0 || r.so.includes(membro.id))).map(r => {
     const podeMesmo = saldo >= r.points;
@@ -2787,7 +2788,7 @@ function Familia({
     } : m)
   });
   const modo = data.modo || "metas";
-  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement(Titulo, null, "Juntar alguém"), /*#__PURE__*/React.createElement("div", {
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement(Titulo, null, "Juntar algu\xE9m"), /*#__PURE__*/React.createElement("div", {
     className: "space-y-3"
   }, /*#__PURE__*/React.createElement("input", {
     value: nome,
@@ -2868,7 +2869,7 @@ function Familia({
     style: {
       color: C.dim
     }
-  }, m.age, " anos · saldo ", saldos[m.id] || 0))), (() => {
+  }, m.age, " anos \xB7 saldo ", saldos[m.id] || 0))), (() => {
     const quantas = tarefasDe(data.catalog, m);
     const {
       min,
@@ -2882,7 +2883,7 @@ function Familia({
         border: `1px solid ${demais ? C.tangerine : C.edge}`,
         color: demais ? C.tangerine : C.dim
       }
-    }, m.name, " vê ", /*#__PURE__*/React.createElement("b", null, quantas, " tarefas"), " · para ", m.age, " anos costumam chegar ", min, " a ", max, demais && " — ponham em pausa as que não são prioridade agora");
+    }, m.name, " v\xEA ", /*#__PURE__*/React.createElement("b", null, quantas, " tarefas"), " \xB7 para ", m.age, " anos costumam chegar ", min, " a ", max, demais && " — ponham em pausa as que não são prioridade agora");
   })(), /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-2 flex-wrap mt-2"
   }, /*#__PURE__*/React.createElement("select", {
@@ -2938,7 +2939,7 @@ function Familia({
       border: `2px solid ${C.edge}`,
       color: C.dim
     }
-  }, "Concluído")), modo === "metas" && /*#__PURE__*/React.createElement("div", {
+  }, "Conclu\xEDdo")), modo === "metas" && /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-2 mt-2 text-xs flex-wrap",
     style: {
       color: C.dim
@@ -2963,7 +2964,7 @@ function Familia({
   }, /*#__PURE__*/React.createElement("span", null, ritmoDe(m) === "dia" ? "meta diária" : "meta semanal"), /*#__PURE__*/React.createElement("input", {
     type: "number",
     value: m.meta || "",
-    placeholder: "—",
+    placeholder: "\u2014",
     onChange: e => mudarMeta(m.id, e.target.value),
     className: "w-20 px-2 py-1 rounded-lg text-center",
     style: {
@@ -2985,9 +2986,9 @@ function Familia({
     }
   }, /*#__PURE__*/React.createElement("span", {
     className: "shrink-0"
-  }, "prémio da meta"), /*#__PURE__*/React.createElement("input", {
+  }, "pr\xE9mio da meta"), /*#__PURE__*/React.createElement("input", {
     value: m.premioMeta || "",
-    placeholder: "Ex.: escolher o filme de sábado",
+    placeholder: "Ex.: escolher o filme de s\xE1bado",
     onChange: e => mudarPremioMeta(m.id, e.target.value),
     className: "flex-1 min-w-0 px-2 py-1 rounded-lg",
     style: {
@@ -3001,7 +3002,7 @@ function Familia({
       borderTop: `1px solid ${C.edge}`,
       color: C.dim
     }
-  }, /*#__PURE__*/React.createElement("span", null, "bónus ao cumprir a meta"), /*#__PURE__*/React.createElement("input", {
+  }, /*#__PURE__*/React.createElement("span", null, "b\xF3nus ao cumprir a meta"), /*#__PURE__*/React.createElement("input", {
     type: "number",
     value: data.bonusMeta ?? 20,
     onChange: e => guardar({
@@ -3014,12 +3015,12 @@ function Familia({
       border: `1px solid ${C.edge}`,
       color: C.lilac
     }
-  }), /*#__PURE__*/React.createElement("span", null, "pontos, iguais para todos. Zero desliga o bónus.")), modo === "metas" && /*#__PURE__*/React.createElement("p", {
+  }), /*#__PURE__*/React.createElement("span", null, "pontos, iguais para todos. Zero desliga o b\xF3nus.")), modo === "metas" && /*#__PURE__*/React.createElement("p", {
     className: "text-xs mt-3",
     style: {
       color: C.dim
     }
-  }, "Até aos 7 anos os pontos contam-se por dia; a partir dos 8, por semana. Podem mudar este ritmo a qualquer momento, e a escolha que fizerem manda sobre a idade. A sugestão usa a média dos últimos dias ou das últimas semanas, conforme o caso, e acrescenta cerca de 10%.")), /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement(Titulo, null, "Como se joga"), /*#__PURE__*/React.createElement("div", {
+  }, "At\xE9 aos 7 anos os pontos contam-se por dia; a partir dos 8, por semana. Podem mudar este ritmo a qualquer momento, e a escolha que fizerem manda sobre a idade. A sugest\xE3o usa a m\xE9dia dos \xFAltimos dias ou das \xFAltimas semanas, conforme o caso, e acrescenta cerca de 10%.")), /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement(Titulo, null, "Como se joga"), /*#__PURE__*/React.createElement("div", {
     className: "space-y-2"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => guardar({
@@ -3041,7 +3042,7 @@ function Familia({
     style: {
       color: C.dim
     }
-  }, "Sem pódio. Cada criança tem um objetivo semanal próprio e compara-se com as suas próprias semanas anteriores.")), /*#__PURE__*/React.createElement("button", {
+  }, "Sem p\xF3dio. Cada crian\xE7a tem um objetivo semanal pr\xF3prio e compara-se com as suas pr\xF3prias semanas anteriores.")), /*#__PURE__*/React.createElement("button", {
     onClick: () => guardar({
       ...data,
       modo: "ranking"
@@ -3061,7 +3062,7 @@ function Familia({
     style: {
       color: C.dim
     }
-  }, "Pódio e classificação. Funciona melhor com idades próximas e listas de tarefas iguais.")))), /*#__PURE__*/React.createElement("div", {
+  }, "P\xF3dio e classifica\xE7\xE3o. Funciona melhor com idades pr\xF3ximas e listas de tarefas iguais.")))), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-2"
   }, /*#__PURE__*/React.createElement(Chip, {
     active: secao === "tasks",
@@ -3071,11 +3072,11 @@ function Familia({
     active: secao === "penalties",
     onClick: () => setSecao("penalties"),
     color: C.magenta
-  }, "Penalizações"), /*#__PURE__*/React.createElement(Chip, {
+  }, "Penaliza\xE7\xF5es"), /*#__PURE__*/React.createElement(Chip, {
     active: secao === "rewards",
     onClick: () => setSecao("rewards"),
     color: C.tangerine
-  }, "Prémios")), /*#__PURE__*/React.createElement(Editor, {
+  }, "Pr\xE9mios")), /*#__PURE__*/React.createElement(Editor, {
     data: data,
     guardar: guardar,
     secao: secao
@@ -3083,7 +3084,7 @@ function Familia({
     data: data,
     fecharRonda: fecharRonda
   }), (data.rounds || []).length > 0 && /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement(Titulo, {
-    nota: "rondas já fechadas"
+    nota: "rondas j\xE1 fechadas"
   }, "Quadro de honra"), /*#__PURE__*/React.createElement("ul", {
     className: "space-y-3"
   }, data.rounds.map(r => {
@@ -3103,11 +3104,11 @@ function Familia({
       style: {
         color: C.dim
       }
-    }, dataCurta(r.inicio), " – ", dataCurta(r.fim))), campeao && /*#__PURE__*/React.createElement("div", {
+    }, dataCurta(r.inicio), " \u2013 ", dataCurta(r.fim))), campeao && /*#__PURE__*/React.createElement("div", {
       className: "flex items-center gap-2 mt-2 text-sm"
     }, /*#__PURE__*/React.createElement("span", {
       className: "text-xl"
-    }, "🥇"), /*#__PURE__*/React.createElement("span", {
+    }, "\uD83E\uDD47"), /*#__PURE__*/React.createElement("span", {
       className: "rounded-full overflow-hidden"
     }, /*#__PURE__*/React.createElement(Cara, {
       av: campeao.av,
@@ -3128,9 +3129,14 @@ function Familia({
         color: C.dim
       }
     }, r.resultados.slice(1).map(p => `${p.name} ${p.pontos}`).join(" · ")));
-  }))), /*#__PURE__*/React.createElement(CopiaSeguranca, {
-    data: data,
-    guardar: guardar
+  }))), /*#__PURE__*/React.createElement(Sincronizacao, {
+    codigo: codigo,
+    ligarCodigo: ligarCodigo,
+    desligarCodigo: desligarCodigo,
+    puxar: puxar,
+    ultimaSinc: ultimaSinc,
+    semArmazenamento: semArmazenamento,
+    temDados: data.members.length > 0
   }));
 }
 
@@ -3150,7 +3156,7 @@ function FecharRonda({
     style: {
       color: C.dim
     }
-  }, "Guarda o pódio atual no quadro de honra e põe o placar a zero. Ninguém perde o histórico."), /*#__PURE__*/React.createElement("input", {
+  }, "Guarda o p\xF3dio atual no quadro de honra e p\xF5e o placar a zero. Ningu\xE9m perde o hist\xF3rico."), /*#__PURE__*/React.createElement("input", {
     value: nome,
     onChange: e => setNome(e.target.value),
     placeholder: data.roundName || "Nome desta ronda",
@@ -3170,14 +3176,14 @@ function FecharRonda({
     checked: zerarSaldos,
     onChange: e => setZerarSaldos(e.target.checked),
     className: "mt-1"
-  }), /*#__PURE__*/React.createElement("span", null, "Repor também a zero os saldos dos prémios. Sem esta opção, os pontos já poupados continuam a poder ser trocados na ronda seguinte.")), !confirmar ? /*#__PURE__*/React.createElement("button", {
+  }), /*#__PURE__*/React.createElement("span", null, "Repor tamb\xE9m a zero os saldos dos pr\xE9mios. Sem esta op\xE7\xE3o, os pontos j\xE1 poupados continuam a poder ser trocados na ronda seguinte.")), !confirmar ? /*#__PURE__*/React.createElement("button", {
     onClick: () => setConfirmar(true),
     className: "w-full py-3 rounded-2xl font-bold",
     style: {
       background: C.tangerine,
       color: C.ink
     }
-  }, "Fechar ronda e recomeçar") : /*#__PURE__*/React.createElement("div", {
+  }, "Fechar ronda e recome\xE7ar") : /*#__PURE__*/React.createElement("div", {
     className: "flex gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     onClick: () => {
@@ -3198,116 +3204,125 @@ function FecharRonda({
       border: `2px solid ${C.edge}`,
       color: C.dim
     }
-  }, "Voltar atrás")));
+  }, "Voltar atr\xE1s")));
 }
 
 /* -------------------------- sincronização -------------------------- */
 
-function CopiaSeguranca({
-  data,
-  guardar
+function Sincronizacao({
+  codigo,
+  ligarCodigo,
+  desligarCodigo,
+  puxar,
+  ultimaSinc,
+  semArmazenamento,
+  temDados
 }) {
-  const [aberto, setAberto] = useState(false);
-  const [texto, setTexto] = useState("");
-  const [estado, setEstado] = useState("");
-  const exportar = async () => {
-    const pacote = JSON.stringify({
-      app: "pontos-em-familia",
-      versao: 2,
-      data
-    });
-    try {
-      await navigator.clipboard.writeText(pacote);
-      setEstado("Cópia copiada. Guardem-na num email para vocês próprios.");
-    } catch (e) {
-      setTexto(pacote);
-      setEstado("Selecionem o texto abaixo e copiem.");
-    }
-  };
-  const importar = () => {
-    try {
-      const lido = JSON.parse(texto);
-      const novo = lido && lido.data ? lido.data : lido;
-      if (!novo || !novo.members) throw new Error("formato");
-      guardar({
-        ...novo
-      });
-      setEstado("Placar restaurado neste aparelho.");
-      setTexto("");
-    } catch (e) {
-      setEstado("Não consegui ler essa cópia. Confirmem que colaram o texto todo.");
-    }
-  };
-  if (!aberto) {
-    return /*#__PURE__*/React.createElement("button", {
-      onClick: () => setAberto(true),
-      className: "w-full py-2 rounded-xl text-xs",
+  const [valor, setValor] = useState("");
+  const [aPuxar, setAPuxar] = useState(false);
+  if (semArmazenamento) {
+    return /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement(Titulo, null, "Guardar o placar"), /*#__PURE__*/React.createElement("p", {
+      className: "text-sm",
       style: {
-        border: `1px solid ${C.edge}`,
-        color: C.steel
+        color: C.dim
       }
-    }, "Guardar uma cópia dos dados");
+    }, "Esta janela n\xE3o tem armazenamento dispon\xEDvel, por isso os pontos ficam s\xF3 nesta sess\xE3o. Abra a app pelo link publicado para os pontos ficarem guardados."));
   }
   return /*#__PURE__*/React.createElement(Panel, null, /*#__PURE__*/React.createElement(Titulo, {
-    nota: "de vez em quando"
-  }, "Guardar uma cópia"), /*#__PURE__*/React.createElement("p", {
+    nota: ultimaSinc ? `atualizado ${quandoFoi(ultimaSinc)}` : null
+  }, "Partilhar entre pais"), codigo ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "rounded-2xl p-4 mb-3 text-center",
+    style: {
+      background: C.deep
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-xs uppercase tracking-widest",
+    style: {
+      color: C.dim
+    }
+  }, "C\xF3digo da fam\xEDlia"), /*#__PURE__*/React.createElement("div", {
+    className: "text-2xl",
+    style: {
+      fontFamily: DISPLAY,
+      color: C.sky
+    }
+  }, codigo)), /*#__PURE__*/React.createElement("p", {
     className: "text-sm mb-3",
     style: {
       color: C.dim
     }
-  }, "Os pontos ficam guardados neste aparelho e em mais lado nenhum. Se limparem os dados do browser ou trocarem de telemóvel, perde-se o histórico — por isso vale a pena copiar de vez em quando, por exemplo ao fechar cada ronda."), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap-2 mb-3"
+  }, "Quem abrir a app e escrever este c\xF3digo passa a ver e a atualizar o mesmo placar. A app procura novidades sempre que a abrirem."), /*#__PURE__*/React.createElement("div", {
+    className: "flex gap-2"
   }, /*#__PURE__*/React.createElement("button", {
-    onClick: exportar,
+    onClick: async () => {
+      setAPuxar(true);
+      await puxar();
+      setAPuxar(false);
+    },
     className: "flex-1 py-3 rounded-2xl font-bold",
     style: {
       background: C.sky,
       color: C.ink
     }
-  }, "Copiar os dados"), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setAberto(false),
+  }, aPuxar ? "A atualizar…" : "Atualizar agora"), /*#__PURE__*/React.createElement("button", {
+    onClick: desligarCodigo,
     className: "px-4 py-3 rounded-2xl font-bold",
     style: {
       border: `2px solid ${C.edge}`,
       color: C.dim
     }
-  }, "Fechar")), /*#__PURE__*/React.createElement("p", {
-    className: "text-xs mb-3",
+  }, "Desligar"))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+    className: "text-sm mb-3",
     style: {
-      color: C.steel
+      color: C.dim
     }
-  }, "A mesma cópia serve para passar o placar para um telemóvel novo, se mudarem de aparelho. Para mostrar à psicóloga como têm corrido as semanas, o que interessa é o ", /*#__PURE__*/React.createElement("b", null, "Resumo"), ", no fim do placar: está em português e diz o essencial. Esta cópia é o ficheiro em bruto, e só faz sentido enviá-la se tiver sido combinado."), /*#__PURE__*/React.createElement("textarea", {
-    value: texto,
-    onChange: e => setTexto(e.target.value),
-    placeholder: "Para restaurar: colar aqui uma cópia guardada",
-    rows: 4,
-    className: "w-full p-3 rounded-2xl text-xs mb-2",
+  }, "Escreva aqui o c\xF3digo que receberam da psic\xF3loga e o mesmo no telem\xF3vel do outro adulto. \xC9 esse c\xF3digo que liga os dois placares. Quem o souber v\xEA e altera os pontos, por isso guardem-no como guardam uma palavra-passe."), /*#__PURE__*/React.createElement("input", {
+    value: valor,
+    onChange: e => setValor(e.target.value),
+    placeholder: "codigo que recebeu",
+    className: "w-full px-4 py-3 rounded-2xl mb-3",
     style: {
       background: C.deep,
       border: `2px solid ${C.edge}`,
-      color: C.lilac,
-      fontFamily: "ui-monospace, Menlo, Consolas, monospace"
+      color: C.lilac
     }
   }), /*#__PURE__*/React.createElement("button", {
-    onClick: importar,
-    disabled: !texto.trim(),
+    onClick: () => {
+      if (limparCodigo(valor)) {
+        ligarCodigo(valor.trim(), false);
+        setValor("");
+      }
+    },
+    className: "w-full py-3 rounded-2xl font-bold mb-2",
+    style: {
+      background: C.sky,
+      color: C.ink
+    }
+  }, "Ligar a este c\xF3digo"), temDados && /*#__PURE__*/React.createElement("button", {
+    onClick: () => {
+      if (limparCodigo(valor)) {
+        ligarCodigo(valor.trim(), true);
+        setValor("");
+      }
+    },
     className: "w-full py-3 rounded-2xl font-bold",
     style: {
-      background: texto.trim() ? C.tangerine : "transparent",
-      color: texto.trim() ? C.ink : C.dim,
-      border: `2px solid ${texto.trim() ? C.tangerine : C.edge}`
+      border: `2px solid ${C.edge}`,
+      color: C.dim
     }
-  }, "Restaurar neste aparelho"), /*#__PURE__*/React.createElement("p", {
-    className: "text-xs mt-2",
-    style: {
-      color: C.magenta
-    }
-  }, "Restaurar substitui tudo o que estiver neste aparelho."), estado && /*#__PURE__*/React.createElement("p", {
+  }, "Ligar e enviar o placar deste telem\xF3vel"), /*#__PURE__*/React.createElement("p", {
     className: "text-xs mt-3",
     style: {
       color: C.dim
     }
-  }, estado));
+  }, "O primeiro bot\xE3o traz o placar que j\xE1 existir nesse c\xF3digo. O segundo publica o placar deste telem\xF3vel e substitui o que l\xE1 estiver."), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setValor(gerarCodigo()),
+    className: "w-full mt-3 py-2 rounded-xl text-xs",
+    style: {
+      border: `1px solid ${C.edge}`,
+      color: C.steel
+    }
+  }, "Gerar um c\xF3digo novo \u2014 uso da psic\xF3loga")));
 }
 function Editor({
   data,
@@ -3480,7 +3495,7 @@ function Editor({
     style: {
       color: C.dim
     }
-  }, "Em pausa · ", emPausa.length), /*#__PURE__*/React.createElement("ul", {
+  }, "Em pausa \xB7 ", emPausa.length), /*#__PURE__*/React.createElement("ul", {
     className: "space-y-2"
   }, emPausa.map(i => /*#__PURE__*/React.createElement("li", {
     key: i.id,
@@ -3512,7 +3527,7 @@ function Editor({
       border: `1px solid ${C.edge}`,
       color: C.dim
     }
-  }, "✕"))))), /*#__PURE__*/React.createElement("div", {
+  }, "\u2715"))))), /*#__PURE__*/React.createElement("div", {
     className: "space-y-2 rounded-2xl p-3",
     style: {
       background: C.deep
@@ -3593,7 +3608,7 @@ function Editor({
     }
   }, "Adicionar")));
 }
-ReactDOM.createRoot(document.getElementById("raiz")).render(React.createElement(App));
+ReactDOM.createRoot(document.getElementById("raiz")).render(/*#__PURE__*/React.createElement(App, null));
 </script>
 
 <script>

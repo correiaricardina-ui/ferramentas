@@ -222,15 +222,22 @@ function pontosDaSemana(eventos, memberId, n) {
   return pontosEntre(eventos, memberId, inicioSemanaHa(n), inicioSemanaHa(n - 1));
 }
 
-/* quantas semanas completas seguidas cumpriu a meta, sem contar a atual */
-function seguidas(eventos, memberId, meta) {
-  if (!meta) return 0;
-  let n = 0;
+/* Quantas semanas completas cumpriram a meta, e quantas foram observadas.
+   Substituiu a contagem de semanas SEGUIDAS na v1.9: uma sequência que se
+   parte apaga o que a criança construiu, e uma semana má passava a valer
+   mais do que as boas todas. Esta contagem só sobe, e traz denominador. */
+function cumpridasSemanas(eventos, memberId, meta) {
+  if (!meta) return { n: 0, de: 0 };
+  const meus = eventos.filter((e) => e.memberId === memberId);
+  if (!meus.length) return { n: 0, de: 0 };
+  const primeiro = Math.min(...meus.map((e) => e.ts));
+  let n = 0, de = 0;
   for (let i = 1; i <= 26; i++) {
+    if (inicioSemanaHa(i - 1) <= primeiro) break;
+    de++;
     if (pontosDaSemana(eventos, memberId, i) >= meta) n++;
-    else break;
   }
-  return n;
+  return { n, de };
 }
 
 function semanasParaPoupar(falta, meta) {
@@ -255,14 +262,18 @@ function pontosDoDia(eventos, memberId, n) {
   return pontosEntre(eventos, memberId, inicioDiaHa(n), inicioDiaHa(n - 1));
 }
 
-function seguidasDias(eventos, memberId, meta) {
-  if (!meta) return 0;
-  let n = 0;
+function cumpridasDias(eventos, memberId, meta) {
+  if (!meta) return { n: 0, de: 0 };
+  const meus = eventos.filter((e) => e.memberId === memberId);
+  if (!meus.length) return { n: 0, de: 0 };
+  const primeiro = Math.min(...meus.map((e) => e.ts));
+  let n = 0, de = 0;
   for (let i = 1; i <= 60; i++) {
+    if (inicioDiaHa(i - 1) <= primeiro) break;
+    de++;
     if (pontosDoDia(eventos, memberId, i) >= meta) n++;
-    else break;
   }
-  return n;
+  return { n, de };
 }
 
 function sugerirMetaDia(eventos, memberId) {
@@ -826,10 +837,12 @@ export default function App() {
       bonus,
       diario,
       pontos: diario ? pontosDoDia(data.events, member.id, 0) : pontosDaSemana(data.events, member.id, 0),
-      seguidos:
-        (diario
-          ? seguidasDias(data.events, member.id, Number(member.meta) || 0)
-          : seguidas(data.events, member.id, Number(member.meta) || 0)) + 1,
+      cumpridas: (() => {
+        const c = diario
+          ? cumpridasDias(data.events, member.id, Number(member.meta) || 0)
+          : cumpridasSemanas(data.events, member.id, Number(member.meta) || 0);
+        return { n: c.n + 1, de: c.de + 1 };   // inclui o período que se acabou de fechar
+      })(),
     });
   };
 
@@ -1049,7 +1062,7 @@ export default function App() {
 
 /* --------------------------- CELEBRAÇÃO --------------------------- */
 
-function Festa({ membro, bonus, diario, pontos, seguidos, fechar }) {
+function Festa({ membro, bonus, diario, pontos, cumpridas, fechar }) {
   const cores = [C.magenta, C.tangerine, C.lime, C.sky, membro.color];
   const papelinhos = Array.from({ length: 26 }, (_, i) => ({
     id: i,
@@ -1102,12 +1115,12 @@ function Festa({ membro, bonus, diario, pontos, seguidos, fechar }) {
         </div>
 
         <div className="flex justify-center gap-2 mt-4 flex-wrap">
-          {seguidos > 1 && (
+          {cumpridas && cumpridas.de > 1 && (
             <span
               className="px-3 py-2 rounded-full text-xs font-bold"
               style={{ background: C.deep, color: C.lilac, border: `1px solid ${C.edge}` }}
             >
-              {seguidos} {diario ? "dias" : "semanas"} seguidos
+              {cumpridas.n} de {cumpridas.de} {diario ? "dias" : "semanas"} com a meta cumprida
             </span>
           )}
           {bonus > 0 && (
@@ -1300,9 +1313,9 @@ function Metas({ membros, eventos, marcarPremioMeta, bonus }) {
             ? dias.map((n) => ({ n, p: pontosDoDia(eventos, m.id, n) }))
             : semanas.map((n) => ({ n, p: pontosDaSemana(eventos, m.id, n) }));
           const escala = Math.max(meta || 10, atual, ...historico.map((h) => h.p), 10) * 1.15;
-          const streak = diario
-            ? seguidasDias(eventos, m.id, meta)
-            : seguidas(eventos, m.id, meta);
+          const cump = diario
+            ? cumpridasDias(eventos, m.id, meta)
+            : cumpridasSemanas(eventos, m.id, meta);
           const unidade = diario ? "dias" : "semanas";
           const entregue = eventos.some(
             (e) =>
@@ -1354,13 +1367,13 @@ function Metas({ membros, eventos, marcarPremioMeta, bonus }) {
                     <>
                       <div className="text-xs mt-1" style={{ color: conseguiu ? C.lime : C.dim }}>
                         {conseguiu
-                          ? streak > 0
-                            ? `Meta cumprida — ${streak + 1} ${unidade} seguidos`
+                          ? cump.de > 0
+                            ? `Meta cumprida — ${cump.n + 1} de ${cump.de + 1} ${unidade}`
                             : diario
                             ? "Meta cumprida hoje"
                             : "Meta cumprida esta semana"
                           : `Faltam ${meta - atual} pontos` +
-                            (streak > 0 ? ` · ${streak} ${unidade} seguidos cumpridos` : "")}
+                            (cump.de > 0 ? ` · ${cump.n} de ${cump.de} ${unidade} com a meta cumprida` : "")}
                       </div>
 
                       <div className="relative flex items-end gap-1 mt-3" style={{ height: 34 }}>
@@ -1495,12 +1508,14 @@ function Resumo({ ranking, eventos, periodo, inicioRonda, ronda }) {
       if (p.meta) {
         const diario = ritmoDe(p) === "dia";
         const agora = diario ? pontosDoDia(eventos, p.id, 0) : pontosDaSemana(eventos, p.id, 0);
-        const seq = diario
-          ? seguidasDias(eventos, p.id, p.meta)
-          : seguidas(eventos, p.id, p.meta);
+        const cump = diario
+          ? cumpridasDias(eventos, p.id, p.meta)
+          : cumpridasSemanas(eventos, p.id, p.meta);
         linhas.push(
           `  Meta ${diario ? "diária" : "semanal"}: ${p.meta} · ${diario ? "hoje" : "esta semana"} ${agora}` +
-            (seq > 0 ? ` · ${seq} ${diario ? "dias" : "semanas"} seguidos com a meta cumprida` : "")
+            (cump.de > 0
+              ? ` · meta cumprida em ${cump.n} de ${cump.de} ${diario ? "dias" : "semanas"}`
+              : "")
         );
       }
       linhas.push(
