@@ -34,6 +34,10 @@ tocar.
 entre seis e vinte e quatro. Quando fica cheio, aparece o prémio que o adulto escreveu e começa uma
 imagem nova. Seis imagens em rotação, e as completas ficam numa prateleira que a criança pode rever.
 
+**A hora de deitar** (opcional, na área dos adultos): quando a hora se deslocou — férias, mudança
+de horário — o plano baixa-a alguns minutos de cada tantas noites até chegar onde tem de estar.
+Ver secção própria, abaixo.
+
 **O Resumo**, na área dos adultos: onde a rotina se costuma partir, e contagens com denominador.
 
 ---
@@ -93,6 +97,15 @@ quarto aí. O escurecimento do ecrã é para sinalizar o fim, não para acompanh
 ferramenta de rotina noturna que acaba com uma criança a olhar para um telemóvel trabalha contra si
 própria.
 
+**O plano de deitar desce no máximo um degrau por abertura da app.** Recuperar sete degraus de
+uma vez porque a família esteve duas semanas sem abrir seria pedir à criança uma hora e meia a
+menos numa noite — e quem esteve duas semanas sem abrir a app quase de certeza não esteve a seguir
+o plano. Retoma-se de onde se estava, não de onde o calendário diz que se devia estar.
+
+**A descida do plano é por calendário, nunca por mérito.** Nada nele depende de a rotina ter
+corrido bem, e nada nele julga a criança. Quando a semana corre mal, o adulto segura o degrau — é
+melhor do que a família falhar contra um plano rígido.
+
 **O dia lógico vira às 04:00.** Quem acaba a rotina da noite à 00:20 continua no mesmo dia.
 
 **Aviso, não bloqueio, acima de oito passos.** Um adulto entusiasmado escreve catorze passos e a
@@ -104,6 +117,33 @@ carregadas pelo adulto: isso meteria imagens de menores dentro do ficheiro e cri
 de proteção que uma ferramenta local não deve carregar.
 
 ---
+
+## O plano de deitar
+
+**Desligado por omissão.** Resolve um problema que a rotina não resolve: em agosto deita-se às 23h
+e em setembro tem de ser às 21h. A rotina conduz a sequência, mas não trata do desfasamento — uma
+criança pode fazer todos os passos impecavelmente às 22h30 e continuar a dormir pouco.
+
+**Mecanismo:** desvanecimento gradual da hora de deitar. O adulto define onde está e onde quer
+chegar; a app baixa a hora em degraus — 15 minutos de duas em duas noites, por omissão — até ao
+alvo. Cortar duas horas de uma noite para a outra põe a criança duas horas na cama acordada, e a
+cama passa a ser o sítio onde se está acordado, que é exatamente o que não se quer.
+
+**O que a evidência sustenta:** o avanço gradual do horário de sono é prática corrente e apoiada
+para reajustar horários deslocados, e a associação entre a cama e o adormecer é o que se protege ao
+não pedir mais do que a criança consegue.
+
+**O que a evidência não sustenta:** o passo de 15 minutos e o intervalo de duas noites são valores
+de partida, não constantes com apoio próprio; existem por isso os botões de segurar e de recuar.
+A app **não sabe a que horas a criança adormeceu** — mostra a hora que o plano marca, e o Resumo
+di-lo explicitamente. Nada aqui é um diário de sono.
+
+**Segurar em vez de falhar.** Se a semana correr mal, o adulto segura o degrau. Se o plano estiver
+a andar depressa de mais — a criança demora muito a adormecer na hora nova — recua-se um degrau.
+Nenhuma das duas coisas conta como falha em lado nenhum.
+
+**Os fins de semana contam**, e a ficha di-lo aos pais: deixar recuar duas horas ao sábado desfaz
+o que se ganhou durante a semana, e é a razão mais frequente para estes planos não chegarem ao fim.
 
 ## O registo de ajuda
 

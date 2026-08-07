@@ -12,7 +12,7 @@
 
 const { useState, useEffect, useRef, useMemo } = React;
 
-const VERSAO = "1.0";
+const VERSAO = "1.1";
 const CHAVE = "rotina:v1";
 
 /* --------------------------------------------------------------------------
@@ -327,6 +327,10 @@ function dataPorExtenso(s) {
   return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
 }
 function agoraMinutos() { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function paraHora(m) {
+  const t = ((m % 1440) + 1440) % 1440;
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}
 function emMinutos(h) { const [a, b] = (h || "08:15").split(":").map(Number); return a * 60 + b; }
 
 /* --------------------------------------------------------------------------
@@ -339,6 +343,14 @@ function estadoInicial() {
     config: {
       nome: "", codigo: "", horaSaida: "08:15", mostrarHoraSaida: false,
       registoAjuda: false, pecasPorQuadro: 12, arranqueVisto: false,
+      /* O plano de deitar. Em agosto deita-se às 23h e em setembro tem de ser
+         às 21h: a rotina conduz a sequência, mas não trata do desfasamento.
+         Uma criança que faz a rotina toda impecavelmente às 22h30 continua a
+         dormir pouco. */
+      deitar: {
+        ativo: false, horaAtual: "22:00", horaAlvo: "21:00",
+        passoMin: 15, diasPorDegrau: 2, proximaDescida: null,
+      },
     },
     rotinas: { manha: [], noite: [] },
     semManhaFimDeSemana: true,
@@ -391,6 +403,50 @@ function passosDe(dados, qual, data) {
 
 function registoDe(dados, data, qual) {
   return ((dados.progresso[data] || {})[qual]) || { passo: 0, feita: false, ajuda: null };
+}
+
+/* Faz o plano descer um degrau, quando é devido. Corre ao abrir a app.
+
+   Desce NO MÁXIMO UM DEGRAU DE CADA VEZ, mesmo que a família tenha estado duas
+   semanas sem abrir. Recuperar sete degraus de uma vez seria pedir à criança
+   uma hora e meia a menos numa noite — e quem esteve duas semanas sem abrir a
+   app quase de certeza não esteve a seguir o plano. Retoma-se de onde se
+   estava, não de onde o calendário diz que se devia estar.
+
+   A data da próxima descida é sempre recolocada a partir de hoje, para não
+   ficar no passado — se ficasse, mudar a hora-alvo mais tarde faria cair vários
+   degraus de uma só vez. */
+function avancarPlanoDeitar(d, hoje) {
+  const p = d.config.deitar;
+  if (!p || !p.ativo) return false;
+
+  const hora = emMinutos(p.horaAtual), alvo = emMinutos(p.horaAlvo);
+  const proximaValida = p.proximaDescida && p.proximaDescida > hoje;
+
+  if (hora <= alvo) {                       // chegou: só arruma a data
+    if (proximaValida) return false;
+    d.config = { ...d.config, deitar: { ...p, proximaDescida: somaDias(hoje, p.diasPorDegrau) } };
+    return true;
+  }
+  if (proximaValida) return false;          // ainda não é devido
+
+  const desce = p.proximaDescida !== null && p.proximaDescida !== undefined;
+  d.config = { ...d.config, deitar: { ...p,
+    horaAtual: desce ? paraHora(Math.max(alvo, hora - p.passoMin)) : p.horaAtual,
+    proximaDescida: somaDias(hoje, p.diasPorDegrau) } };
+  return true;
+}
+
+/* Quanto falta para chegar ao alvo, em degraus e em dias. */
+function estadoDoPlano(dados, hoje) {
+  const p = dados.config.deitar;
+  if (!p || !p.ativo) return null;
+  const hora = emMinutos(p.horaAtual), alvo = emMinutos(p.horaAlvo);
+  const faltamDegraus = Math.max(0, Math.ceil((hora - alvo) / p.passoMin));
+  const chegou = faltamDegraus === 0;
+  const diasAteProxima = p.proximaDescida ? Math.max(0, distanciaDias(hoje, p.proximaDescida)) : null;
+  return { hora: p.horaAtual, alvo: p.horaAlvo, chegou, faltamDegraus, diasAteProxima,
+           faltamDias: faltamDegraus * p.diasPorDegrau };
 }
 
 function rotinasDisponiveis(dados, data) {
@@ -687,6 +743,7 @@ function VistaCrianca({ dados, data, atualizar, aoCorrer, aoAdultos }) {
   const manhaFeita = registoDe(dados, data, "manha").feita;
   const noiteFeita = registoDe(dados, data, "noite").feita;
   const deManha = agoraMinutos() < 12 * 60;
+  const plano = estadoDoPlano(dados, data);
 
   if (!dados.rotinas.manha.length && !dados.rotinas.noite.length) {
     return (
@@ -724,6 +781,14 @@ function VistaCrianca({ dados, data, atualizar, aoCorrer, aoAdultos }) {
           </Cartao>
         )}
       </div>
+
+      {plano && (
+        <div className="mt-4 text-center text-[12px] text-rot">
+          {plano.chegou
+            ? `Na cama às ${plano.hora}.`
+            : `Hoje, na cama às ${plano.hora}. A caminho das ${plano.alvo}.`}
+        </div>
+      )}
 
       <button onClick={() => setVerQuadro(true)}
         className="mt-5 block w-full rounded-2xl border border-contorno bg-sup p-3 text-left transicao active:bg-sup2">
@@ -855,6 +920,16 @@ function gerarResumo(dados, hoje) {
     }
     L.push("");
   });
+
+  const plano = estadoDoPlano(dados, hoje);
+  if (plano) {
+    L.push("A HORA DE DEITAR");
+    L.push(plano.chegou
+      ? `O plano chegou ao fim: a hora combinada é ${plano.alvo}.`
+      : `A hora de hoje é ${plano.hora}, a caminho das ${plano.alvo}. Faltam ${plano.faltamDegraus} degraus, cerca de ${plano.faltamDias} dias.`);
+    L.push("(É a hora que o plano marca, não a hora a que a criança adormeceu — a app não sabe isso.)");
+    L.push("");
+  }
 
   L.push("O QUADRO");
   L.push(`Quadros completos: ${dados.completos.length}. No quadro atual: ${dados.quadro.pecas} de ${dados.config.pecasPorQuadro} peças.`);
@@ -1031,6 +1106,148 @@ function EditorRotina({ dados, qual, atualizar }) {
 }
 
 /* --------------------------------------------------------------------------
+   O PLANO DE DEITAR
+   Desvanecimento gradual: a hora de deitar recua alguns minutos de cada vez,
+   até chegar onde tem de estar. Uma criança que passa de 23h para 21h de um
+   dia para o outro fica duas horas na cama acordada, e a cama passa a ser o
+   sítio onde se está acordado — que é exatamente o que não se quer.
+
+   A descida é por calendário, não por mérito: nada aqui julga a criança nem
+   depende de ela ter corrido bem. Se a semana correr mal, o adulto segura o
+   degrau em vez de a família falhar contra um plano rígido.
+   -------------------------------------------------------------------------- */
+function PlanoDeitar({ dados, hoje, atualizar }) {
+  const p = dados.config.deitar;
+  const estado = estadoDoPlano(dados, hoje);
+  /* Mexer nas horas ou no ritmo recomeça a contagem a partir de hoje: senão a
+     descida seguinte podia chegar já esta noite, logo a seguir a um ajuste. */
+  const mudar = (c) => atualizar((d) => {
+    const recomeca = "horaAtual" in c || "horaAlvo" in c || "passoMin" in c || "diasPorDegrau" in c;
+    d.config = { ...d.config, deitar: { ...d.config.deitar, ...c,
+      ...(recomeca ? { proximaDescida: somaDias(hoje, c.diasPorDegrau || d.config.deitar.diasPorDegrau) } : {}) } };
+  });
+
+  function ligar() {
+    atualizar((d) => {
+      d.config = { ...d.config, deitar: { ...d.config.deitar, ativo: true,
+        proximaDescida: somaDias(hoje, d.config.deitar.diasPorDegrau) } };
+    });
+  }
+  function segurar() {
+    mudar({ proximaDescida: somaDias(p.proximaDescida || hoje, p.diasPorDegrau) });
+  }
+  function recuar() {
+    mudar({ horaAtual: paraHora(emMinutos(p.horaAtual) + p.passoMin),
+            proximaDescida: somaDias(hoje, p.diasPorDegrau) });
+  }
+
+  if (!p.ativo) {
+    return (
+      <div className="space-y-4">
+        <div className="text-[13px] leading-relaxed text-sec">
+          Serve para as alturas em que a hora de deitar se deslocou — férias, mudança de horário —
+          e é preciso trazê-la de volta. A app baixa a hora alguns minutos de cada vez, sozinha,
+          em vez de a família tentar cortar tudo de uma noite para a outra.
+        </div>
+        <div className="rounded-xl bg-sup2 px-3 py-3 text-[12px] leading-relaxed text-sec">
+          A rotina da noite conduz a sequência, mas não trata do desfasamento: uma criança pode
+          fazer todos os passos impecavelmente às 22h30 e continuar a dormir pouco.
+        </div>
+        <Botao tom="forte" className="w-full" onClick={ligar}>Começar um plano</Botao>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="rounded-2xl bg-roxo/5 px-4 py-4 text-center">
+        <Rotulo className="text-roxo/70">Hoje</Rotulo>
+        <div className="mt-1 text-[28px] font-semibold text-texto">{p.horaAtual}</div>
+        {estado.chegou ? (
+          <div className="mt-1 text-[13px] text-turquesa">Chegou à hora combinada.</div>
+        ) : (
+          <div className="mt-1 text-[13px] text-sec">
+            Desce para {paraHora(Math.max(emMinutos(p.horaAlvo), emMinutos(p.horaAtual) - p.passoMin))}
+            {estado.diasAteProxima === 0 ? " esta noite"
+              : estado.diasAteProxima === 1 ? " amanhã"
+              : ` daqui a ${estado.diasAteProxima} dias`}.
+          </div>
+        )}
+      </div>
+
+      {!estado.chegou && (
+        <div className="text-center text-[12px] text-rot">
+          Faltam {estado.faltamDegraus} {estado.faltamDegraus === 1 ? "degrau" : "degraus"} até às{" "}
+          {p.horaAlvo} — cerca de {estado.faltamDias} dias.
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <div className="mb-1 text-[12px] text-sec">Hora de agora</div>
+          <input type="time" value={p.horaAtual} onChange={(e) => mudar({ horaAtual: e.target.value })}
+            className="w-full rounded-lg border border-contorno bg-sup px-2 py-2 text-[14px] text-texto outline-none focus:border-laranja" />
+        </div>
+        <div>
+          <div className="mb-1 text-[12px] text-sec">Onde queremos chegar</div>
+          <input type="time" value={p.horaAlvo} onChange={(e) => mudar({ horaAlvo: e.target.value })}
+            className="w-full rounded-lg border border-contorno bg-sup px-2 py-2 text-[14px] text-texto outline-none focus:border-laranja" />
+        </div>
+      </div>
+
+      <div>
+        <Rotulo>Quanto desce de cada vez</Rotulo>
+        <div className="mt-2 flex gap-2">
+          {[10, 15, 20].map((m) => (
+            <button key={m} onClick={() => mudar({ passoMin: m })}
+              className={"flex-1 rounded-xl border py-2 text-[13px] " +
+                (p.passoMin === m ? "border-transparent bg-laranja text-white" : "border-contorno bg-sup text-texto")}>
+              {m} min
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <Rotulo>De quantas em quantas noites</Rotulo>
+        <div className="mt-2 flex gap-2">
+          {[1, 2, 3].map((d) => (
+            <button key={d} onClick={() => mudar({ diasPorDegrau: d })}
+              className={"flex-1 rounded-xl border py-2 text-[13px] " +
+                (p.diasPorDegrau === d ? "border-transparent bg-laranja text-white" : "border-contorno bg-sup text-texto")}>
+              {d === 1 ? "todas" : `${d} noites`}
+            </button>
+          ))}
+        </div>
+        <div className="mt-1.5 text-[11px] leading-relaxed text-rot">
+          Quinze minutos de duas em duas noites é o ritmo de partida. Se a criança estiver a demorar
+          muito a adormecer na hora nova, é sinal de que se está a andar depressa de mais.
+        </div>
+      </div>
+
+      {!estado.chegou && (
+        <div className="flex gap-2">
+          <Botao className="flex-1" onClick={segurar}>Segurar mais uns dias</Botao>
+          <Botao tom="linha" className="flex-1" onClick={recuar}>Recuar um degrau</Botao>
+        </div>
+      )}
+
+      <div className="rounded-xl bg-sup2 px-3 py-3 text-[12px] leading-relaxed text-sec">
+        A descida é por calendário e nada aqui julga a criança. Se a semana correr mal, segure-se o
+        degrau — é melhor do que a família falhar contra um plano rígido.
+        <br /><br />
+        Os fins de semana contam. Deixar recuar duas horas ao sábado desfaz o que se ganhou durante
+        a semana, e é a razão mais frequente para estes planos não chegarem ao fim.
+      </div>
+
+      <Botao tom="perigo" className="w-full" onClick={() => mudar({ ativo: false })}>
+        Terminar o plano
+      </Botao>
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------------------
    PERGUNTAS EM ESPERA
    Se ninguém respondeu no fecho, a pergunta espera três dias na área dos
    adultos e depois desaparece. Não se acumula e não cobra.
@@ -1186,6 +1403,7 @@ function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair }) {
   const cfg = dados.config;
   const mudar = (c) => atualizar((d) => { d.config = { ...d.config, ...c }; });
   const emEspera = pendentes(dados, hoje).length;
+  const planoAdulto = estadoDoPlano(dados, hoje);
 
   function alternarDiaSemEscola(data) {
     atualizar((d) => {
@@ -1305,6 +1523,16 @@ function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair }) {
               )}
             </div>
           </div>
+        </Seccao>
+
+        <Seccao titulo="A hora de deitar"
+                resumo={cfg.deitar.ativo
+                  ? (planoAdulto && planoAdulto.chegou
+                      ? `chegou às ${cfg.deitar.horaAlvo}`
+                      : `às ${cfg.deitar.horaAtual}, a caminho das ${cfg.deitar.horaAlvo}`)
+                  : "desligado"}
+                aberta={aberta === "deitar"} aoAlternar={() => alternar("deitar")}>
+          <PlanoDeitar dados={dados} hoje={hoje} atualizar={atualizar} />
         </Seccao>
 
         <Seccao titulo="Registo de ajuda"
@@ -1447,6 +1675,7 @@ function App() {
     (async () => {
       const d = await lerArquivo();
       d.aberturas = { ...(d.aberturas || {}), [hoje]: true };
+      avancarPlanoDeitar(d, hoje);
       setDados(d);
       await escreverArquivo(d);
     })();

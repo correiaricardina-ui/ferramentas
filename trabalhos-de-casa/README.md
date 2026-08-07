@@ -1,0 +1,173 @@
+# Os trabalhos de casa sem guerra
+
+Ferramenta clínica de Ricardina Correia · Psicologia Pediátrica.
+Dos 6 aos 12 anos. Vive no telemóvel de um adulto; **quem toca é a criança**.
+
+---
+
+## O problema clínico
+
+O conflito dos trabalhos de casa tem quase sempre a mesma estrutura, e **não é sobre a matéria**.
+A criança adia começar. O adulto lembra, insiste, escala. Quando ela finalmente começa, o adulto
+fica por cima — passa a ser a memória de trabalho e a motivação dela. E não há fim: a tarefa
+expande-se até ocupar a noite toda. Ao fim de meses, a mesa ficou associada a zanga e a criança
+evita-a antes sequer de abrir o caderno.
+
+**O alvo é a iniciação e o fim, não o desempenho.**
+
+## Fundamento
+
+**Mecanismo:** controlo de antecedentes — hora fixa, sítio preparado, material posto antes de
+começar — mais trabalho em **blocos curtos com pausas** e um **fim previsível**. A previsão da
+criança antes de começar acrescenta uma peça de calibração metacognitiva.
+
+**O que a evidência sustenta:** rotinas com antecedentes estáveis reduzem a latência de iniciação;
+blocos curtos com pausas produzem melhor trabalho e menos desistência do que blocos longos,
+sobretudo em crianças com dificuldades atencionais; e reforço **imprevisível** sustenta o
+comportamento durante muito mais tempo do que uma recompensa fixa, que se gasta em semanas.
+
+**O que a evidência não sustenta:** nada nesta app está validado como intervenção. Em particular,
+**a regra dos «dez minutos por ano de idade» é largamente difundida e não tem base empírica
+sólida** — o tempo de trabalho depende muito mais da dificuldade da tarefa e do estado da criança
+do que da idade. Os blocos por idade desta app são **convenção declarada**, ponto de partida a
+afinar com o que acontece nesta criança, e a app di-lo por escrito ao adulto. O nome da ferramenta
+promete um resultado que ela não garante: em lado nenhum se afirma que funciona.
+
+---
+
+## O que a app faz
+
+**Não faz os trabalhos todos.** Escreve-se tudo o que há para hoje e escolhem-se **um ou dois** para
+fazer com a app — os difíceis, os que se adiam. O resto faz-se sem app, e não vale a pena fingir o
+contrário.
+
+**Preparar a mesa** — material, água, ecrãs noutra divisão, casa de banho. Antecedente, não
+decoração: leva um minuto e poupa vinte.
+
+**A previsão** — antes de começar, a criança aponta se acha que acaba dentro do tempo, com 👍 ou 🤔.
+Não usa relógio, funciona a partir dos 5, e **não conta para nada**.
+
+**Blocos com barra que encolhe, sem números** — um cronómetro em dígitos é ansiogénico em quem já
+está ansioso, e a app pode ser usada por quem ainda não lê horas. A barra é desligável.
+
+**Pausa com regras no próprio ecrã** — o que se pode e o que não se pode fazer.
+
+**O fim** — acaba o tempo, acaba o bloco, mesmo por acabar. Depois: *acabaste tudo?* e, se não,
+*porquê?*, com três respostas.
+
+**Um carimbo por sessão**, e a carta-surpresa do prémio do dia.
+
+---
+
+## Decisões que não devem ser revertidas
+
+**A pasta chama-se `trabalhos-de-casa` e nunca muda.**
+
+**O carimbo ganha-se por começar e parar, NUNCA por acabar.** É a decisão central. O comportamento
+que se está a instalar é começar e ter fim; acabar depende da dificuldade do exercício e do volume
+que a escola mandou, que não estão sob controlo da criança.
+
+**Não há veredicto de esforço.** Ponderou-se dar o prémio só quando o não acabar se devesse à
+dificuldade e não ao comportamento — e rejeitou-se. A app não podia sabê-lo e julgar comportamentos
+está fora do projeto; o adulto podia, mas passaria a haver um julgamento todas as noites, no fim de
+uma tarefa que já é conflito, e a criança deixaria de discutir os exercícios para discutir o
+veredicto. Voltaria a pôr o adulto por cima, que é o que se está a tirar.
+
+**A pergunta do porquê é à criança e não tem consequência nenhuma.** Com consequência, tornar-se-ia
+um formulário de desculpas. Sem consequência, não há razão para mentir — e é informação clínica de
+primeira. O carimbo já foi atribuído antes de ela responder.
+
+**Chegar tarde nunca custa o carimbo.** Começar dentro dos quinze minutos acrescenta uma estrela
+dourada. Só acrescenta: penalizar uma tarde má é a forma mais rápida de perder a criança.
+
+**Os prémios são tempo com o adulto, nunca uma coisa.** A mesa dos trabalhos é onde a relação com o
+adulto se estraga — ele é quem insiste, quem corrige, quem está por cima. Se o que se ganha por
+trabalhar bem for tempo bom com essa mesma pessoa, o prémio não é só reforço: é reparação da
+relação que a tarefa danificou.
+
+**Dois prémios, não um.** O do dia é de 5 a 10 minutos, para caber numa terça-feira às 19h40. O do
+cartão cheio é para o fim de semana. Um reforço que chega quinze dias depois não sustenta uma
+criança de 7 anos; um reforço que exige uma hora do adulto numa quarta-feira não vai acontecer — e
+**um prémio prometido e não dado faz mais estrago do que não ter havido prémio nenhum**.
+
+**A carta é surpresa.** Reforço imprevisível sustenta durante meses onde uma lista fixa se gasta em
+duas semanas.
+
+**O botão de tirar outra carta desaparece ao segundo uso.** Do lado do adulto faz sentido — calhou
+fazer panquecas e não há ovos. Do lado da criança, é o adulto a rejeitar o prémio à frente dela, e
+três vezes na mesma noite ensina-lhe uma coisa que não queremos. Duas cartas, e a segunda é a que
+vale. Uma carta entregue **não é retirada** no dia seguinte.
+
+**As cartas desligam-se antes de entrarem no baralho.** Uma família sem quintal desliga *cinco
+minutos lá fora* de uma vez, e nunca lhe calha. Um baralho afinado precisa muito menos do botão.
+
+**Cartas com ecrãs e com doces ficam desligadas por omissão.** Os ecrãs estragam a hora de deitar,
+que é o que a Rotina está a tentar arrumar; a comida como reforço tem custos que se decidem caso a
+caso.
+
+**Nenhuma carta dá à criança comando sobre um adulto ou sobre a rotina.** Duas cartas foram cortadas
+por isso — *dás uma ordem a um adulto* e *escolhes a ordem antes de deitar*. A primeira mexe numa
+hierarquia que os trabalhos de casa já deixam confusa; a segunda desfazia o que a Rotina da manhã e
+da noite instala.
+
+**Convivência com o Pontos em Família:** os trabalhos pagam-se aqui, **ou** entram como meta lá,
+nunca as duas coisas. Caso contrário a mesma tarde é paga duas vezes.
+
+---
+
+## Fronteira com a avaliação
+
+**O tempo até começar** é o melhor dado desta ferramenta e **deriva-se sozinho**: é a distância
+entre a hora combinada e a hora a que o primeiro bloco arrancou. Zero carga para a família.
+
+**Nada aqui mede rendimento escolar.** O Resumo diz onde o trabalho para e quanto tempo levou até
+começar — nunca quanto se avançou nem com que qualidade.
+
+**As contagens levam denominador explícito e nunca percentagem**, e o Resumo diz por escrito que
+medem utilização da app, não a capacidade da criança.
+
+**Um sinal que a app não pode dar e a psicóloga pode:** uma criança que sistematicamente não acaba
+dentro do tempo pode estar com dificuldade de aprendizagem, e não com falta de vontade. A app nunca
+o diz. Mostra o padrão — em que disciplina, o que a criança respondeu — e a leitura é clínica.
+
+---
+
+## Limitações conhecidas
+
+**O fim previsível não depende da escola, e é de propósito.** A primeira versão deste desenho
+assentava num acordo com a professora para aceitar trabalho incompleto. Foi abandonado: a maioria
+das escolas não alinha, e uma ferramenta que depende disso não é prescritível. O que a substitui é
+o tempo posto pelo adulto e a rotação por bloco — mais fraco, mas não depende de ninguém.
+
+**Volume de trabalhos genuinamente excessivo.** Nenhuma app resolve noventa minutos de TPC no 3.º
+ano. A ferramenta torna isso visível, o que é útil, mas não o resolve.
+
+**Se a app for fechada a meio de um bloco, o bloco recomeça.** O relógio vive no ecrã e não é
+retomado. Não se perde o registo da sessão, mas perde-se o tempo daquele bloco.
+
+**Uma sessão por dia, uma criança por app.** Dois irmãos exigem duas instalações independentes.
+
+**Safari e perda de dados.** No iPhone, o armazenamento local pode ser apagado ao fim de sete dias
+sem visitas. Instruir sempre a juntar ao ecrã principal.
+
+**Sem notificações.** A hora combinada é um acordo, não um alarme da app.
+
+---
+
+## Estrutura da pasta
+
+```
+trabalhos-de-casa/
+├── index.html                              compilado, autónomo, não indexável
+├── fonte.jsx                               código legível
+├── icone.png / icone.svg                   ampulheta, tijolo #B33A3A
+├── README.md
+├── CHANGELOG.md
+└── Trabalhos-de-casa-para-os-pais.docx     ficha de acompanhamento
+```
+
+Construída com a skill `ferramentas-clinicas`.
+
+## Nota sobre o logótipo
+
+O logótipo em `fonte.jsx` (constante `LOGOTIPO`) é um marcador de posição.
