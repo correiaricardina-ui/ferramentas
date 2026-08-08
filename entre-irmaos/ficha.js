@@ -127,6 +127,21 @@ const corpo = [
   F.p("As zangas são quase sempre entre dois, e cada par de irmãos é uma relação diferente. Por isso, com três ou mais crianças, em «Casa» pode indicar-se o par que estamos a trabalhar: duas em cada três cartas passam a sair a esse par, e a terceira vai aos outros ou à casa toda."),
   F.p("Isto não aparece no ecrã das crianças e não tem nome: elas veem sair cartas com dois nomes, e mais nada. Se preferirem que se repartam por todos, é só não indicar par nenhum.", { cor: COR.sec }),
 
+  F.rotulo("À medida que eles forem conseguindo"),
+  F.p("Em «Casa» escolhe-se como o protocolo se faz. São três modos, e mudam o texto dos passos:"),
+  F.pMisto([{ t: "Conduzo eu. ", bold: true },
+    { t: "Como começa. Cada passo traz a linha em roxo, e é um adulto que lê em voz alta.", cor: COR.sec }]),
+  F.pMisto([{ t: "Assisto. ", bold: true },
+    { t: "As linhas em roxo ficam só em dois passos — o primeiro e o das ideias, que são aqueles em que um adulto mais estraga sem dar por isso. O resto fala diretamente com eles.", cor: COR.sec }]),
+  F.pMisto([{ t: "Fazem sozinhos. ", bold: true },
+    { t: "Nenhuma linha em roxo: a app fala só com as crianças, e termina a lembrar que chamar um adulto não é queixinha.", cor: COR.sec }]),
+  F.p("Escolham pelo que já acontece hoje, e não pelo que gostariam que acontecesse — a descrição de cada modo diz o que as crianças já fazem, para ajudar. Se se enganarem, volta-se atrás sem custo nenhum.", { cor: COR.sec }),
+  F.p("Este desaparecimento gradual é o tratamento. A app não vos sugere quando mudar, e é de propósito: se sugerisse a partir dos episódios resolvidos sem adulto, passava a haver razão para marcar esse campo de outra maneira.", { cor: COR.sec }),
+
+  F.rotulo("Uma coisa para pensar até à próxima"),
+  F.p("No fim de cada episódio aparece uma carta curta, dirigida a quem conduziu. São oito, saem uma de cada vez e nunca se repetem — não é preciso ler nada de seguida. Ficam todas em «Casa», para reler."),
+  F.p("São as coisas que, na minha experiência, mais mudam o resultado destes passos, e quase nenhuma é intuitiva: por que razão não se pergunta quem começou, por que razão a ideia tem de ser deles, por que razão igual não é o mesmo que justo, e por que razão «deixá-los resolver sozinhos» é bom conselho só quando as forças são parecidas.", { cor: COR.sec }),
+
   F.rotulo("O Resumo — a parte que chega até mim", COR.magenta),
   F.caixa([
     F.pMisto([{ t: "No separador «Registo», ao fundo. Escolhe-se o período, toca-se em «Enviar resumo», e sai um texto curto em português que dá para ler antes de mandar." }], { depois: 140 }),
@@ -160,6 +175,8 @@ const corpo = [
     "Toca-se em «Hoje não» e acabou. Não custa nada e não tira peças nenhumas. Se a recusa se repetir sempre com o mesmo irmão, isso é informação — digam-me."),
   ...F.pergunta("Podemos escolher a carta, ou mudar as que não servem?",
     "Escolher a carta do dia não, e é de propósito: escolhida por um adulto, passa a ser um pedido de um adulto. Mudar o baralho sim. Em «Casa», dentro de «O baralho», cada carta liga e desliga, o texto reescreve-se, e podem escrever cartas novas — as das crianças costumam ser as mais cumpridas. Três regras: precisa dos dois, leva menos de vinte minutos, e não é tarefa de casa."),
+  ...F.pergunta("Já não precisamos de conduzir os passos — eles fazem-nos.",
+    "Então é altura de mudar o modo em «Casa». É esse o objetivo: os senhores irem saindo de cena. Se um dia voltar a ser preciso conduzir, volta-se atrás."),
   ...F.pergunta("Esquecemo-nos de usar durante duas semanas.",
     "Não faz mal e não há nada a recuperar. Nada se perde por não se usar, porque não há sequências para partir nem dias falhados para contar."),
   ...F.pergunta("Usámos e correu mal — as crianças recusaram-se a seguir os passos.",

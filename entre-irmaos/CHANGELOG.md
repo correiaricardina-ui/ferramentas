@@ -1,5 +1,46 @@
 # Registo de versões — Entre Irmãos
 
+## v2.1 — 7 de agosto de 2026
+
+Trata do adulto. A versão 2.0 deu-lhe uma linha em cada passo; esta ensina-lhe o papel e prepara a
+saída dele.
+
+### As oito cartas para quem conduz
+
+- Cartas curtas, dirigidas a quem conduziu, que **aparecem uma de cada vez no fim de um episódio**,
+  pela ordem escrita e nunca repetidas. Ficam todas legíveis em «Casa».
+- Cobrem: não perguntar quem começou; a ideia tem de ser deles; o lado do mais novo; igual não é o
+  mesmo que justo; deixá-los resolver sozinhos só quando as forças são parecidas; reparar não é
+  castigar; elogiar o que se fez e não quem se é; sair de cena aos poucos.
+- Saem **uma por episódio e não de seguida**, porque um bloco de texto no fim de uma zanga não se lê.
+- **Descrevem a jogada, não apontam a quem falha nela.** Um adulto que se sinta corrigido no meio de
+  uma discussão fecha a app.
+
+### Níveis de autonomia
+
+- Três modos em «Casa», que mudam o texto do protocolo: **conduzo eu**, **assisto** e **fazem
+  sozinhos**.
+- Em «assisto», as linhas para quem conduz ficam só no passo 1 e no passo 6 — quem esteve envolvido
+  e as ideias, que são os dois sítios onde o adulto mais estraga sem dar por isso.
+- Em «fazem sozinhos» não há linha nenhuma, não sai carta para quem conduz, não há frase para dizer
+  em voz alta, e o fecho lembra que chamar um adulto não é queixinha. **A frase de segurança do
+  primeiro passo é reescrita em linguagem de criança.**
+- **O nível muda-se à mão e a app nunca o sugere.** Se o sugerisse a partir da contagem de
+  «resolveram sozinhos», passava a haver razão para marcar esse campo de outra maneira.
+- **As descrições dizem o que as crianças já fazem**, não o que se espera delas.
+
+### Ficha para os pais
+
+- Duas secções novas: **«À medida que eles forem conseguindo»** (os três modos) e **«Uma coisa para
+  pensar até à próxima»** (as cartas para quem conduz).
+- Pergunta frequente nova: já não precisamos de conduzir os passos.
+- Passa de cinco para seis páginas.
+
+### Para quem já tem a app
+
+- **Os dados não se perdem.** A chave continua `entre-irmaos:v1`. Quem vier da 1.x ou da 2.0 abre no
+  nível «conduzo eu» e com as oito cartas por ler. Testado.
+
 ## v2.0 — 6 de agosto de 2026
 
 Mudança de eixo. Até aqui a app só existia no pior momento do dia: o único motivo para lhe pegar era
@@ -68,20 +109,9 @@ uma zanga. Passa a ter dois canais, e o canal positivo é a entrada.
   baralho aparece acrescentado. Testado com dados no formato da v1.1.
 - **O endereço não muda.** Nada a reinstalar. Pode ser preciso fechar e reabrir a app.
 - **O ícone não muda.**
-### Ficha para os pais
-
-- **Refeita de raiz** (`Entre-Irmaos-para-os-pais.docx`, cinco páginas). A anterior descrevia seis
-  passos, dizia que a app não era para abrir todos os dias e apresentava como número principal uma
-  percentagem que deixou de existir.
-- Passa a cobrir as duas partes da app, os sete passos com os tempos reais, o baralho e o mosaico,
-  a regra dos três ou mais irmãos, e o Resumo sem percentagens.
-- Secção «Porque é que a app é assim» alargada a dez pontos, incluindo por que razão as duas partes
-  estão separadas, por que razão as peças não se tiram, e por que razão não se pergunta quem
-  começou.
-- Perguntas frequentes novas: um deles recusa-se a fazer a carta; podemos escolher a carta ou mudar
-  as que não servem; já tínhamos a versão anterior no telemóvel.
-- O código QR foi gerado outra vez e verificado — descodifica para
-  `https://correiaricardina-ui.github.io/ferramentas/entre-irmaos/`.
+- **A ficha em Word ficou desatualizada** e tem de ser refeita antes de se entregar a app a mais
+  alguém: descreve seis passos, diz que a app não é para abrir todos os dias, e apresenta como
+  número principal uma percentagem que deixou de existir.
 
 ## v1.1 — 6 de agosto de 2026
 

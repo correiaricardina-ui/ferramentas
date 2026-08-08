@@ -1,7 +1,7 @@
 # Entre Irmãos
 
 **Autoria:** Ricardina Correia — Psicologia Pediátrica
-**Versão:** 2.0 · agosto de 2026
+**Versão:** 2.1 · agosto de 2026
 **Aplicação:** `index.html` · **Fonte:** `fonte.jsx`
 
 Ferramenta de relação entre irmãos, para usar em casa. Tem dois canais separados: um baralho de
@@ -24,8 +24,9 @@ registo. Cada passo traz uma linha para quem conduz.
 **Registo** — contagens com denominador, soluções que mais se repetiram, motivos, alturas do dia,
 histórico das cartas e dos episódios, e **Resumo** em texto para partilha voluntária.
 
-**Casa** — quem vive na casa, idades opcionais, o par que recebe a maior parte das cartas, o
-baralho editável, regras, motivos e cópia de segurança.
+**Casa** — quem vive na casa, idades opcionais, o nível de autonomia, as oito cartas para quem
+conduz, o par que recebe a maior parte das cartas, o baralho editável, regras, motivos e cópia de
+segurança.
 
 ## Fundamento
 
@@ -70,6 +71,13 @@ ensinam a estar bem juntos. O baralho é uma tentativa de trazer isso para casa.
   crianças.
 - **O par indica-se à mão, e não se deriva dos episódios.** A app sabe qual é o par que mais aparece
   no registo e não o usa: derivá-lo voltaria a ligar os dois canais.
+- **O nível de autonomia também se muda à mão.** Se a app o sugerisse a partir da contagem de
+  «resolveram sozinhos», passava a haver razão para marcar esse campo de outra maneira — e esse é
+  dos poucos campos que dizem alguma coisa em consulta.
+- **As descrições dos níveis dizem o que as crianças já fazem, não o que se espera delas.** Um
+  adulto orgulhoso escolhe o terceiro nível na primeira semana; a descrição torna isso mais difícil.
+- **No nível «fazem sozinhos» não sai carta para quem conduz nem frase para dizer em voz alta.**
+  Não há adulto presente a quem as dirigir.
 
 ## Dose, com três ou mais irmãos
 
@@ -85,6 +93,25 @@ dose onde ela é precisa.
 O Resumo separa a dose entregue ao par indicado da dose entregue aos outros. **Se o par indicado
 recusa quase tudo e os outros cumprem, isso é informação clínica** — e a app não empurra com mais
 força quando há recusa.
+
+## Níveis de autonomia
+
+O objetivo terapêutico é o adulto sair de cena. Três modos, escolhidos em Casa, que mudam o texto
+do protocolo: **conduzo eu** (linha para quem conduz em todos os passos), **assisto** (linhas só no
+passo 1 e no passo 6 — quem esteve envolvido e as ideias, que são onde o adulto mais estraga sem dar
+por isso) e **fazem sozinhos** (nenhuma linha; a app fala só com as crianças, e a frase de segurança
+é reescrita em linguagem de criança).
+
+## As oito cartas para quem conduz
+
+Saem uma de cada vez no fim de um episódio, pela ordem escrita, nunca repetidas, e ficam todas
+legíveis em Casa. Cobrem o que mais muda o resultado destes passos e quase nada disso é intuitivo:
+não perguntar quem começou; a ideia tem de ser deles; o lado do mais novo; igual não é o mesmo que
+justo; deixá-los resolver sozinhos só quando as forças são parecidas; reparar não é castigar;
+elogiar o que se fez e não quem se é; sair de cena aos poucos.
+
+Ficaram de fora, por decisão registada: uma carta sobre o cansaço de quem medeia ao fim do dia, e
+outra sobre não contar a história por eles.
 
 ## Idades
 
@@ -133,10 +160,9 @@ abre.
 | `CHANGELOG.md` | Registo de versões |
 | `Entre-Irmaos-para-os-pais.docx` | Ficha a entregar às famílias em consulta, em Word |
 
-**A ficha em Word foi refeita na versão 2.0** e cobre a app inteira: as duas partes, os sete
-passos com os tempos reais, o baralho e o mosaico, a regra dos três ou mais irmãos, o Resumo sem
-percentagens e uma pergunta frequente para quem já tinha a versão anterior. Cinco páginas.
-Gera-se com `node ficha.js`, depois de `python3 gerar-qr.py <endereço>`.
+**A ficha em Word está desatualizada face à versão 2.0** e precisa de ser refeita — descreve seis
+passos, diz que a app não é para abrir todos os dias e apresenta a percentagem de resolvidos sem
+adulto como o número principal. Nada disso continua verdade.
 
 **A ficha traz o endereço impresso e em código QR.** O QR aponta para
 `https://correiaricardina-ui.github.io/ferramentas/entre-irmaos/` — se o endereço mudar, o QR tem

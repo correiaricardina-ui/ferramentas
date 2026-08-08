@@ -174,6 +174,41 @@ const GRANDES = [
 
 /* Frases descritivas para quem conduz dizer em voz alta no fim.
    Descrevem o que se fez, não o que a criança é. */
+/* As oito cartas para quem conduz.
+   Aparecem uma de cada vez no fim de um episódio, pela ordem escrita, nunca
+   repetidas, e ficam todas legíveis em Casa. Descrevem a jogada; não apontam
+   a quem falha nela. */
+const CARTAS_ADULTO = [
+  { id: "quem-comecou", titulo: "Quem começou",
+    texto: "Quem faz esta pergunta fica com o papel de juiz. E a partir do momento em que há juiz, as crianças deixam de discutir uma com a outra e passam a argumentar para o ouvido do adulto — quem contar melhor, ganha. Não é preciso saber quem começou para conduzir os sete passos até ao fim." },
+  { id: "ideia-deles", titulo: "A ideia tem de ser deles",
+    texto: "No passo das ideias há sempre a tentação de dar uma — normalmente porque é óbvia e porque está tudo cansado. Uma ideia vinda do adulto é a que ganha, e as duas crianças param de pensar. É preferível esperar por uma ideia má delas do que oferecer uma boa." },
+  { id: "lado-mais-novo", titulo: "O lado do mais novo",
+    texto: "Por omissão, tende a dar-se razão a quem chora, a quem é mais pequeno, ou a quem se queixou primeiro. O que o mais velho aprende com isso não é a partilhar: é que a queixa vence, e que não vale a pena tentar resolver antes de chamar um adulto." },
+  { id: "igual-justo", titulo: "Igual não é o mesmo que justo",
+    texto: "Tratar dois filhos exatamente da mesma maneira raramente é possível e nem sempre é bom. O que estraga a relação não é a diferença — é a diferença que a criança não consegue explicar a si própria. Vale sempre a pena dizer em voz alta a razão, mesmo quando parece evidente." },
+  { id: "sozinhos-nem-sempre", titulo: "Deixá-los resolver sozinhos, mas não sempre",
+    texto: "É bom conselho quando as forças são parecidas. Quando não são — quando um é muito mais velho, muito mais forte ou muito mais verbal — não intervir entrega a vitória ao mesmo, todas as vezes. Aí não se sai de cena: fica-se por perto, e usam-se os passos." },
+  { id: "reparar-castigar", titulo: "Reparar não é castigar",
+    texto: "A reparação não serve para a criança pagar o que fez. Serve para compor a relação, e por isso tem de ser alguma coisa que ela consiga fazer e que o irmão reconheça. Uma reparação imposta como castigo ensina a evitar o adulto, e não a compor nada." },
+  { id: "elogiar-o-que-se-fez", titulo: "Elogiar o que se fez",
+    texto: "Vale mais dizer «esperaste que ele acabasse de falar» do que «foste bem-comportado». A primeira descreve uma coisa que se pode repetir amanhã. A segunda é um veredicto sobre a criança — e um veredicto bom hoje abre a porta a um veredicto mau na semana seguinte." },
+  { id: "sair-de-cena", titulo: "Sair de cena aos poucos",
+    texto: "O objetivo não é conduzir bem os sete passos para sempre. É que, daqui a uns meses, eles consigam fazer três ou quatro deles sem ninguém. Convém ir passando de conduzir para assistir, e de assistir para só lembrar que a app existe." },
+];
+
+/* Níveis de autonomia.
+   A descrição diz o que as crianças já fazem, e não o que se espera delas:
+   um adulto orgulhoso escolhe o terceiro nível na primeira semana. */
+const NIVEIS = [
+  { id: "conduzo", nome: "Conduzo eu",
+    quando: "Ainda sou eu que leio os passos em voz alta e que trato dos tempos." },
+  { id: "assisto", nome: "Assisto",
+    quando: "Já contam à vez sem se interromperem, e já dão ideias sem eu pedir." },
+  { id: "sozinhos", nome: "Fazem sozinhos",
+    quando: "Já abrem a app por iniciativa deles e chegam ao fim sem eu estar presente." },
+];
+
 const FRASES = [
   "Reparei que esperaste que ele acabasse de falar.",
   "Reparei que mudaste de ideias depois de o ouvires.",
@@ -196,6 +231,8 @@ const emptyState = () => ({
   momentos: [],
   parFoco: null,
   ritmo: "semanal",
+  nivel: "conduzo",
+  cartasLidas: [],
   updatedAt: 0,
 });
 
@@ -699,6 +736,12 @@ function Protocolo({ data, guardar }) {
   const [desfecho, setDesfecho] = useState("");
   const [regras, setRegras] = useState(false);
   const [frase, setFrase] = useState(0);
+  const [cartaAdulto, setCartaAdulto] = useState(null);
+
+  const nivel = data.nivel || "conduzo";
+  /* No nível «assisto» as linhas roxas ficam só nos dois passos onde o adulto
+     mais estraga: o de quem esteve envolvido, e o das ideias. */
+  const conduz = (i) => nivel === "conduzo" || (nivel === "assisto" && (i === 0 || i === 5));
 
   const pessoas = envolvidos.map((id) => data.criancas.find((c) => c.id === id)).filter(Boolean);
   const dois = pessoas.length === 2;
@@ -708,6 +751,7 @@ function Protocolo({ data, guardar }) {
     setPasso(0); setEnvolvidos([]); setVez(0); setPalpites({}); setSentires({});
     setIdeias([]); setNovaIdeia(""); setEscolhida(""); setReparacao("");
     setMotivo(""); setDesfecho(""); setFrase(Math.floor(Math.random() * FRASES.length));
+    setCartaAdulto(null);
   };
 
   const gravar = () => {
@@ -717,7 +761,17 @@ function Protocolo({ data, guardar }) {
       desfecho: desfecho || "adulto",
       solucao: escolhida, reparacao,
     };
-    guardar({ ...data, episodios: [ep, ...data.episodios] });
+    /* Uma carta em frio de cada vez, pela ordem escrita, nunca repetida.
+       No nível «fazem sozinhos» não sai nenhuma: não há adulto a ler. */
+    const lidas = data.cartasLidas || [];
+    const porLer = CARTAS_ADULTO.filter((c) => lidas.indexOf(c.id) < 0);
+    const carta = nivel === "sozinhos" || !porLer.length ? null : porLer[0];
+    guardar({
+      ...data,
+      episodios: [ep, ...data.episodios],
+      cartasLidas: carta ? [...lidas, carta.id] : lidas,
+    });
+    setCartaAdulto(carta);
     setFrase(Math.floor(Math.random() * FRASES.length));
     setPasso(7);
   };
@@ -735,7 +789,7 @@ function Protocolo({ data, guardar }) {
     return (
       <Panel>
         {cabecalho(1, "Quem esteve nisto?", "Tocar nos nomes de quem esteve envolvido.")}
-        <Conduz>Não é preciso saber quem começou.</Conduz>
+        {conduz(0) && <Conduz>Não é preciso saber quem começou.</Conduz>}
         <div className="flex gap-2 flex-wrap mb-3">
           {data.criancas.map((c) => {
             const on = envolvidos.includes(c.id);
@@ -775,8 +829,9 @@ function Protocolo({ data, guardar }) {
         </Botao>
 
         <p className="text-xs mt-4" style={{ color: C.steel }}>
-          Estes passos servem discussões entre pessoas com poder parecido. Quando há medo, ou quando
-          é sempre na mesma direção, não é isto que é preciso — vale a pena falar nisso na consulta.
+          {nivel === "sozinhos"
+            ? "Estes passos servem para discussões entre pessoas com a mesma força. Se tiveres medo, ou se for sempre o mesmo a fazer mal ao outro, isto não chega — vale a pena contar a um adulto."
+            : "Estes passos servem discussões entre pessoas com poder parecido. Quando há medo, ou quando é sempre na mesma direção, não é isto que é preciso — vale a pena falar nisso na consulta."}
         </p>
       </Panel>
     );
@@ -787,7 +842,7 @@ function Protocolo({ data, guardar }) {
     return (
       <Panel>
         {cabecalho(2, "Parar", "Cada um para o seu canto até o corpo acalmar. Ninguém fala nesta parte.")}
-        <Conduz>Os dois minutos são para toda a gente — quem conduz incluído.</Conduz>
+        {conduz(1) && <Conduz>Os dois minutos são para toda a gente — quem conduz incluído.</Conduz>}
         <Relogio segundos={120} etiqueta="pausa" />
         <p className="text-xs mt-3" style={{ color: C.dim }}>
           Enquanto esperam: respirar devagar, encher a barriga a contar até quatro e soltar a contar até seis.
@@ -807,7 +862,7 @@ function Protocolo({ data, guardar }) {
     return (
       <Panel>
         {cabecalho(3, "Contar, à vez", "Um de cada vez, com o mesmo tempo.")}
-        <Conduz>Quem ouve não interrompe. O adulto também não.</Conduz>
+        {conduz(2) && <Conduz>Quem ouve não interrompe. O adulto também não.</Conduz>}
         <div className="flex items-center gap-3 rounded-2xl p-3 mb-3" style={{ background: C.deep, borderLeft: `6px solid ${quem.color}` }}>
           <Cara emoji={quem.emoji} cor={quem.color} size={44} />
           <div>
@@ -846,7 +901,7 @@ function Protocolo({ data, guardar }) {
     return (
       <Panel>
         {cabecalho(4, "O que achas que o outro queria?", "Adivinhar, sem perguntar. A resposta vem no passo a seguir.")}
-        <Conduz>Perguntar, e não corrigir a resposta.</Conduz>
+        {conduz(3) && <Conduz>Perguntar, e não corrigir a resposta.</Conduz>}
         <div className="space-y-3">
           {pessoas.map((p) => (
             <div key={p.id} className="rounded-2xl p-3" style={{ background: C.deep, borderLeft: `6px solid ${p.color}` }}>
@@ -877,7 +932,7 @@ function Protocolo({ data, guardar }) {
     return (
       <Panel>
         {cabecalho(5, "O que eu queria mesmo", "Agora cada um diz como se sentiu e o que queria.")}
-        <Conduz>Deixar que o digam, mesmo quando já se sabe.</Conduz>
+        {conduz(4) && <Conduz>Deixar que o digam, mesmo quando já se sabe.</Conduz>}
         <div className="space-y-4">
           {pessoas.map((p) => {
             const dele = dois && palpites[outro(p).id];
@@ -934,7 +989,7 @@ function Protocolo({ data, guardar }) {
     return (
       <Panel>
         {cabecalho(6, "Ideias para resolver", "Cada um dá pelo menos uma ideia. Ainda não se escolhe nenhuma.")}
-        <Conduz>As ideias são delas. Uma ideia vinda do adulto é a que ganha.</Conduz>
+        {conduz(5) && <Conduz>As ideias são delas. Uma ideia vinda do adulto é a que ganha.</Conduz>}
         <ul className="space-y-2 mb-3">
           {ideias.map((i, n) => (
             <li key={n} className="flex items-center gap-2 rounded-2xl p-3 text-sm" style={{ background: C.deep }}>
@@ -967,7 +1022,7 @@ function Protocolo({ data, guardar }) {
     return (
       <Panel>
         {cabecalho(7, "Combinar e fechar", "Escolher uma ideia, o que se faz para compor, e responder a duas perguntas.")}
-        <Conduz>A solução não tem de parecer justa a quem conduz — tem de ser aceite pelos dois.</Conduz>
+        {conduz(6) && <Conduz>A solução não tem de parecer justa a quem conduz — tem de ser aceite pelos dois.</Conduz>}
 
         <Titulo>A ideia escolhida</Titulo>
         <div className="space-y-2 mb-4">
@@ -1034,15 +1089,33 @@ function Protocolo({ data, guardar }) {
         {reparacao && <p className="text-sm mt-1" style={{ color: C.lime }}>{reparacao}</p>}
       </div>
 
-      <div className="rounded-2xl p-3 mb-3" style={{ background: `${C.sky}12`, borderLeft: `4px solid ${C.sky}` }}>
-        <div className="uppercase text-xs mb-1" style={{ letterSpacing: "0.16em", color: C.sky, fontWeight: 700 }}>
-          Para dizer em voz alta
+      {nivel === "sozinhos" ? (
+        <div className="rounded-2xl p-3 mb-3" style={{ background: C.deep }}>
+          <p className="text-sm" style={{ color: C.lilac }}>
+            Se ficou difícil, chamar um adulto não é queixinha. É pedir ajuda.
+          </p>
         </div>
-        <p className="text-sm" style={{ color: C.lilac }}>«{FRASES[frase % FRASES.length]}»</p>
-        <button onClick={() => setFrase(frase + 1)} className="text-xs mt-2" style={{ color: C.dim }}>
-          Outra frase
-        </button>
-      </div>
+      ) : (
+        <div className="rounded-2xl p-3 mb-3" style={{ background: `${C.sky}12`, borderLeft: `4px solid ${C.sky}` }}>
+          <div className="uppercase text-xs mb-1" style={{ letterSpacing: "0.16em", color: C.sky, fontWeight: 700 }}>
+            Para dizer em voz alta
+          </div>
+          <p className="text-sm" style={{ color: C.lilac }}>«{FRASES[frase % FRASES.length]}»</p>
+          <button onClick={() => setFrase(frase + 1)} className="text-xs mt-2" style={{ color: C.dim }}>
+            Outra frase
+          </button>
+        </div>
+      )}
+
+      {cartaAdulto && (
+        <div className="rounded-2xl p-4 mb-3" style={{ background: C.deep, border: `2px solid ${C.edge}` }}>
+          <div className="uppercase text-xs mb-2" style={{ letterSpacing: "0.16em", color: C.steel, fontWeight: 700 }}>
+            Uma coisa para pensar até à próxima
+          </div>
+          <h4 className="text-lg mb-2" style={{ fontFamily: DISPLAY, fontWeight: 600 }}>{cartaAdulto.titulo}</h4>
+          <p className="text-sm" style={{ color: C.dim }}>{cartaAdulto.texto}</p>
+        </div>
+      )}
 
       <p className="text-xs mb-3" style={{ color: C.dim }}>
         Isto não dá peças ao mosaico, de propósito: uma zanga não pode valer nada.
@@ -1294,6 +1367,7 @@ function Casa({ data, guardar }) {
   const [novaRegra, setNovaRegra] = useState("");
   const [novoMotivo, setNovoMotivo] = useState("");
   const [baralho, setBaralho] = useState(false);
+  const [cartasAdulto, setCartasAdulto] = useState(false);
   const [novaCarta, setNovaCarta] = useState({ titulo: "", texto: "" });
   const [copia, setCopia] = useState(false);
   const [texto, setTexto] = useState("");
@@ -1474,6 +1548,59 @@ function Casa({ data, guardar }) {
               placeholder="O que se faz"
               className="w-full px-3 py-3 rounded-2xl mb-2" style={{ background: C.deep, border: `2px solid ${C.edge}`, color: C.lilac }} />
             <Botao largo cor={C.sky} onClick={juntarCarta}>Juntar ao baralho</Botao>
+          </>
+        )}
+      </Panel>
+
+      <Panel>
+        <Titulo nota="muda-se à mão">Como se faz o protocolo</Titulo>
+        <p className="text-sm mb-3" style={{ color: C.dim }}>
+          Escolher o que já acontece hoje, e não o que se gostaria que acontecesse.
+        </p>
+        <div className="space-y-2 mb-3">
+          {NIVEIS.map((n) => {
+            const on = (data.nivel || "conduzo") === n.id;
+            return (
+              <button key={n.id} onClick={() => guardar({ ...data, nivel: n.id })}
+                className="w-full text-left rounded-2xl p-3"
+                style={{ background: on ? C.deep : C.card, border: `2px solid ${on ? C.sky : C.edge}` }}>
+                <div className="font-bold text-sm">{on ? "✓ " : ""}{n.nome}</div>
+                <div className="text-xs mt-1" style={{ color: C.dim }}>{n.quando}</div>
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-xs" style={{ color: C.dim }}>
+          A app não sugere mudanças de nível. Se sugerisse com base nos episódios resolvidos sem
+          adulto, passava a haver razão para marcar esse campo de outra maneira.
+        </p>
+      </Panel>
+
+      <Panel>
+        <button onClick={() => setCartasAdulto(!cartasAdulto)} className="w-full flex items-center justify-between">
+          <span className="uppercase text-xs" style={{ letterSpacing: "0.18em", color: C.steel, fontWeight: 600 }}>
+            Cartas para quem conduz
+          </span>
+          <span className="text-xs" style={{ color: C.dim }}>
+            {(data.cartasLidas || []).length} de {CARTAS_ADULTO.length} · {cartasAdulto ? "Fechar" : "Ver"}
+          </span>
+        </button>
+        {cartasAdulto && (
+          <>
+            <p className="text-sm mt-3 mb-3" style={{ color: C.dim }}>
+              Aparecem uma de cada vez, no fim de um episódio. Ficam todas aqui, para reler.
+            </p>
+            <ul className="space-y-2">
+              {CARTAS_ADULTO.map((c) => {
+                const vista = (data.cartasLidas || []).indexOf(c.id) >= 0;
+                return (
+                  <li key={c.id} className="rounded-2xl p-3" style={{ background: C.deep, opacity: vista ? 1 : 0.7 }}>
+                    <div className="text-sm font-bold mb-1">{c.titulo}</div>
+                    <p className="text-xs" style={{ color: C.dim }}>{c.texto}</p>
+                  </li>
+                );
+              })}
+            </ul>
           </>
         )}
       </Panel>
