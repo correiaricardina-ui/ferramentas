@@ -99,6 +99,11 @@ decalcar o esboço completo — figura de perfil a subir, com o coração ao pei
 píxeis vira mancha e destoa dos outros ícones, que são todos de uma ou duas formas simples.
 O coração no cimo diz também o que a escada é: sobe-se para chegar a alguma coisa.
 
+O traço é à mão de propósito, e o `icone.py` diz como: degraus ligeiramente desiguais, uma barriga
+leve em cada reta que se anula nas pontas — para as esquinas continuarem esquinas —, espessura com
+pouca variação, pontas que passam um pouco do sítio, e lóbulos do coração desiguais. Variação a
+mais na espessura faz lombas de plasticina, não traço de marcador.
+
 **O nome no ecrã do telemóvel é escolhido na configuração.** Por omissão «Escada da coragem». Aos
 quinze anos ninguém quer aquilo visível para quem estiver ao lado. O nome muda o título da página,
 a etiqueta que o iPhone lê e o manifesto de Android — por isso escolhe-se **antes** de juntar ao
