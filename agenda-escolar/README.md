@@ -226,9 +226,16 @@ O logótipo embebido em `fonte.jsx` (constante `LOGOTIPO`) é um **marcador de p
 pelo logótipo real, substituir apenas o conteúdo dessa constante por um SVG com traço em
 `currentColor` e recompilar. O azul `#9FB6D0` fica reservado à autoria.
 
-O ícone da app é próprio desta ferramenta — mochila com pala e bolso, em roxo `#7B5BD6` sobre
-quadrado branco — e não usa o logótipo, para que as apps se distingam entre si no ecrã principal de
-um telemóvel. Gera-se com `python3 icone.py`, que produz `icone.png` e `icone.svg`.
+O ícone da app é **o desenho à mão da autora**, vetorizado — mochila com ansa, correia lateral e
+bolso frontal com um coração, em roxo `#7B5BD6` sobre quadrado branco — e não usa o logótipo, para que as apps se distingam entre si no ecrã principal de
+um telemóvel. Gera-se com `python3 icone.py`, que produz `icone.svg`, `icone.png` e a prova a 60 píxeis, a
+partir do caminho guardado em `traco-mochila.txt`. Para refazer desde a fotografia:
+`python3 icone.py --refazer foto.jpeg`.
+
+**Três coisas vieram das provas a 60 píxeis**, e valem para qualquer desenho à mão que se vetorize:
+reduzir a resolução antes de traçar, porque a 1500 píxeis o grão do papel produz milhares de
+segmentos que não se veem sequer a 512; engrossar o traço, porque vetorizado tal e qual ele
+desaparece quando o ícone encolhe; e ocupar cerca de três quartos do quadrado.
 
 **O `apple-touch-icon` tem de ser PNG.** O iPhone não aceita SVG nessa etiqueta: em vez do ícone,
 mostra uma miniatura cinzenta da página. O `index.html` traz PNG de 512 no `apple-touch-icon` e SVG
@@ -246,7 +253,7 @@ ferramenta nova usa silhueta circular**, e cada uma usa **uma só cor**: a polic
 |---|---|---|
 | Pontos em Família | anel de quatro arcos | as quatro acentuações |
 | Entre Irmãos | dois anéis | magenta `#E24B78` + turquesa `#12A594` |
-| Agenda escolar e mochila | mochila | roxo `#7B5BD6` |
+| Agenda escolar e mochila | mochila com coração | roxo `#7B5BD6` |
 | Rotina da manhã e da noite | sol e lua | laranja `#D97008` |
 | Vamos conversar sobre…? | balão de fala | azul `#2E6FB7` |
 | Escada da coragem | degraus | verde `#4D8B31` |

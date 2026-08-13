@@ -1,5 +1,21 @@
 # Registo de alterações — Rotina da manhã e da noite
 
+## 1.2 — 13 de agosto de 2026
+
+- **Ícone novo: é o desenho à mão da autora**, não uma reconstrução. A lua e o sol, cada um com o
+  seu coração — a manhã e a noite, que são as duas metades da ferramenta. A fotografia é limpa,
+  vetorizada com `potrace` e montada no quadrado do sistema.
+- O desenho aparece também no **ecrã de arranque**, no lugar do sol e da lua lado a lado.
+- **Os símbolos SOL e LUA continuam a existir** dentro da app, e são os anteriores: a interface
+  precisa deles **separados** — nos botões da Manhã e da Noite, e no fecho de cada rotina — e no
+  desenho eles sobrepõem-se num traço só, que não se pode dividir sem cortar a linha a meio.
+- O desenho é mais largo do que alto, cerca de 1,3 para 1: ocupa 86% da largura do quadrado e sobra
+  margem em cima e em baixo, para a mancha ficar com o mesmo peso dos outros ícones.
+- Nenhuma alteração ao funcionamento da app. Quem já a tiver no ecrã principal pode ter de a
+  remover e voltar a juntar para ver o ícone novo; **os dados não se perdem.**
+
+---
+
 ## 1.1 — 6 de agosto de 2026
 
 - **Plano da hora de deitar**, desligado por omissão, na área dos adultos. Para as alturas em que a

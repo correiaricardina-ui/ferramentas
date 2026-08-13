@@ -200,7 +200,8 @@ escrever alguma coisa nos cinco dias.
 rotina/
 ├── index.html                       compilado, autónomo, não indexável
 ├── fonte.jsx                        código legível
-├── icone.png / icone.svg            ícone da app — sol e lua, laranja #D97008
+├── icone.png / icone.svg            ícone da app — o desenho à mão, laranja #D97008
+├── icone.py / traco-rotina.txt      o desenho vetorizado e o que o monta
 ├── README.md
 ├── CHANGELOG.md
 └── Rotina-para-os-pais.docx         ficha de acompanhamento
@@ -210,6 +211,17 @@ Construída com a skill `ferramentas-clinicas`: `compilar.js`, `icone.py` e o ge
 de lá e não devem ser reescritos de raiz.
 
 O `robots.txt` que bloqueia a indexação vive na raiz do repositório `ferramentas`, não aqui.
+
+## O ícone
+
+**É o desenho à mão da autora**, vetorizado — a lua e o sol, cada um com o seu coração. Gera-se com
+`python3 icone.py`, a partir do caminho em `traco-rotina.txt`. Para refazer desde a fotografia:
+`python3 icone.py --refazer foto.jpeg`.
+
+**Os símbolos SOL e LUA dentro da app não são este desenho.** A interface precisa deles separados —
+nos botões da Manhã e da Noite, e no fecho de cada rotina — e no desenho à mão eles sobrepõem-se num
+traço só, que não se pode dividir sem cortar a linha a meio. O desenho aparece no ícone e no ecrã de
+arranque.
 
 ## Nota sobre o logótipo
 

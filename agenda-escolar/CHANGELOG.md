@@ -1,5 +1,22 @@
 # Registo de alterações — Agenda escolar e mochila
 
+## 1.1 — 13 de agosto de 2026
+
+- **Ícone novo: é o desenho à mão da autora**, não uma reconstrução. A fotografia é limpa,
+  vetorizada com `potrace` e montada no quadrado do sistema — o traço que aparece no telemóvel é o
+  traço que saiu da caneta, com as irregularidades todas.
+- O caminho vetorial vive em `traco-mochila.txt` (5 KB). O `icone.py` monta o ícone a partir dele,
+  e refaz tudo a partir da fotografia com `python3 icone.py --refazer foto.jpeg`.
+- Três coisas vindas das provas a 60 píxeis, que valem para qualquer desenho à mão:
+  **reduzir a resolução antes de traçar** (a 1500 píxeis o grão do papel produz milhares de
+  segmentos invisíveis); **engrossar o traço** (o traço vetorizado tal e qual desaparece quando o
+  ícone encolhe); e **ocupar cerca de três quartos do quadrado**.
+- Nenhuma alteração ao funcionamento da app. Quem já a tiver no ecrã principal pode ter de a
+  remover e voltar a juntar para ver o ícone novo; **os dados não se perdem**, porque estão presos
+  ao endereço e não ao ícone.
+
+---
+
 ## 1.0 — 6 de agosto de 2026
 
 Primeira versão entregue.
