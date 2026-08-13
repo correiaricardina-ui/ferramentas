@@ -19,7 +19,7 @@ Primeira versão entregue.
 - Resumo em texto corrido com perfil, horário, antecedência real, contagens com denominador e o
   desfasamento entre o que foi dado por sabido e o que se confirmou na revisão.
 - Cópia de segurança por ficheiro, para salvaguarda e mudança de aparelho.
-- Ícone próprio: livro aberto, azul-petróleo `#14657A`.
+- Ícone próprio: caderno aberto com raios, decalcado do desenho à mão da Julia, em traço de marcador; azul-petróleo `#14657A`.
 
 **Decisões documentadas no README que não devem ser revertidas:** ausência de quiz de estilos de
 aprendizagem; independência total face à Agenda escolar; «reler» fora das técnicas ativáveis; ecrã
