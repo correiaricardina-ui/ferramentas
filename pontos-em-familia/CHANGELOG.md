@@ -5,6 +5,21 @@ a ferramenta.
 
 ---
 
+## v2.0 — 13 de agosto de 2026
+
+- **Ícone novo: é o desenho à mão da autora**, não uma reconstrução. Uma medalha com fita e um
+  coração — o prémio, que é o que a ferramenta é. Substitui o anel de quatro arcos.
+- **Continua a ser a única ferramenta policromática**, que é o que a distingue à distância como
+  ferramenta principal: o desenho é pintado em quatro faixas verticais, uma por cada acento do
+  projeto. Como é um traço só, a cor não se pode dar curva a curva — usam-se quatro `clipPath`.
+- Com isto, **as cinco ferramentas passam a ter o traço da autora**, e os corações que se repetem
+  em todas dão ao conjunto uma assinatura comum.
+- O `fonte.jsx` não muda: o ícone vive apenas nas etiquetas do `index.html`.
+- Quem já tiver a app no ecrã principal pode ter de a remover e voltar a juntar para ver o ícone
+  novo. **Os pontos não se perdem**, porque estão presos ao endereço e não ao ícone.
+
+---
+
 ## v1.9 — 6 de agosto de 2026
 
 - **A contagem de metas cumpridas deixa de ser uma sequência.** Onde dizia «3 semanas seguidas»,

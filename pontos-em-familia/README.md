@@ -1,7 +1,7 @@
 # Pontos em Família
 
 **Autoria:** Ricardina Correia — Psicologia Pediátrica
-**Versão:** 1.8 · agosto de 2026
+**Versão:** 2.0 · agosto de 2026
 **Aplicação:** `index.html` (ficheiro autónomo, sem dependências externas)
 **Fonte:** `fonte.jsx` (código legível, a partir do qual o HTML é gerado)
 
@@ -149,6 +149,11 @@ famílias perdem o acesso aos seus dados.
 ## Identidade das ferramentas
 
 Logótipo Ricardina Correia no cabeçalho, no arranque, no rodapé e no resumo. Azul `#9FB6D0` reservado
-à autoria. Ícone de app próprio por ferramenta — quadrado branco, cantos a 22%, traço a cerca de 11% da
-largura — para se distinguirem no ecrã principal. Português europeu, botões com verbos de ação,
+à autoria. Ícone de app próprio por ferramenta — quadrado branco, cantos a 22% — para se distinguirem no ecrã
+principal. **O desta é o desenho à mão da autora**, vetorizado: uma medalha com fita e um coração.
+Gera-se com `python3 icone.py`, a partir do caminho em `traco-medalha.txt`; para refazer desde a
+fotografia, `python3 icone.py --refazer foto.jpeg`.
+
+**É a única ferramenta policromática**, e é isso que a marca como principal: o desenho é pintado em
+quatro faixas verticais, uma por cada acento do projeto. Português europeu, botões com verbos de ação,
 comportamentos descritos em vez de pessoas rotuladas.
