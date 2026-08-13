@@ -220,5 +220,21 @@ dentro do `index.html` existente.
 ## Identidade
 
 Logótipo no cabeçalho, no arranque, no rodapé e no fim do resumo. Azul `#9FB6D0` reservado à
-autoria. Ícone próprio: **ponte de arco, ameixa `#8E3B6B`** — silhueta não circular e cor não
-repetida, para se distinguir das outras ferramentas no ecrã principal de um telemóvel.
+autoria.
+
+**Ícone: desenho à mão da Júlia** — casa, criança e escola ligadas por um tracejado — em ameixa
+`#8E3B6B`, cor não repetida no catálogo. O traço é o dela e não foi redesenhado nem regularizado.
+Sobre o original fizeram-se quatro coisas, todas documentadas em `icone.py`: remover o gradiente do
+papel e a sombra da fotografia; **aproximar horizontalmente os três elementos e encurtar o
+tracejado**, sem alterar um único traço, porque a composição original tem mais do dobro da largura
+da altura e não cabia num quadrado sem ficar ilegível; engrossar uniformemente seis píxeis, para
+aguentar 60 píxeis; e colorir.
+
+Ficam guardados `desenho-julia.png` (traço limpo, em bruto, preto sobre branco) e
+`desenho-julia.svg` (o mesmo, vetorizado). São a fonte: para refazer o ícone, parte-se deles e não
+da fotografia.
+
+**A tabuleta da escola diz «school».** À escala do ícone as letras deixam de se ler e ficam como
+marcas dentro de uma tabuleta, mas o desenho original está em inglês e o projeto é todo em
+português europeu. Fica assinalado por ser decisão da autora do desenho, não uma coisa a corrigir
+sem lhe perguntar.

@@ -33,7 +33,8 @@ const corpo = [
 
   F.rotulo("Instalar no telemóvel"),
   F.p("Não se descarrega de nenhuma loja de aplicações. Abre-se o endereço uma vez e junta-se ao " +
-    "ecrã do telemóvel. O ícone é um quadrado branco com uma ponte em arco, em cor de ameixa."),
+    "ecrã do telemóvel. O ícone é um quadrado branco com um desenho à mão — uma casa, uma criança e " +
+    "uma escola — em cor de ameixa."),
   F.caixa([F.pMisto([
     { t: "Fazer isto é importante e não é só por comodidade: ", bold: true },
     { t: "é o que garante que os registos não se apagam sozinhos ao fim de alguns dias.", cor: COR.sec },

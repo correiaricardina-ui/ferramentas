@@ -1,5 +1,21 @@
 # Registo de alterações — Os trabalhos de casa sem guerra
 
+## 1.1 — 13 de agosto de 2026
+
+- **Ícone novo: é o desenho à mão da Júlia**, vetorizado, e não uma reconstrução. Uma casa com um
+  coração no telhado e um livro aberto lá dentro, com o «a/b/c/d» por cima. Substitui a ampulheta.
+- O desenho substitui a ampulheta **também dentro da app**, no arranque e no botão de começar.
+- Ficheiros novos na pasta: `icone.py`, `traco-casa.txt` e `desenho-julia.png`. São a fonte do
+  ícone: para o refazer, parte-se deles e não da fotografia.
+- **Decisão tomada com conhecimento do custo:** a 60 píxeis, as linhas das páginas e o «a/b/c/d»
+  juntam-se numa mancha. Recusou-se um traço mais grosso, que resolvia isso mas achatava a
+  diferença de peso entre a casa e as páginas — que é o que faz o desenho parecer feito à mão.
+- A ficha para os pais descrevia a ampulheta; passou a descrever o desenho.
+- **Nenhuma alteração ao funcionamento da app.** Quem já a tiver no ecrã principal pode ter de a
+  remover e voltar a juntar para ver o ícone novo; **os dados não se perdem.**
+
+---
+
 ## 1.0 — 7 de agosto de 2026
 
 Primeira versão entregue.

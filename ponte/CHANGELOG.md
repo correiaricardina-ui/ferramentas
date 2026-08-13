@@ -54,4 +54,7 @@ Primeira versão entregável. 1.º ciclo, dos 6 aos 10 anos.
 - Ficha para os pais, quatro páginas, com endereço impresso e código QR verificado.
 - Folha A4 de uma página para o professor.
 
-**Ícone:** ponte de arco, ameixa `#8E3B6B`. Cor nova no quadro do projeto.
+**Ícone:** desenho à mão da Júlia — casa, criança e escola ligadas por um tracejado — em ameixa
+`#8E3B6B`, cor nova no quadro do projeto. O traço não foi redesenhado; os três elementos foram
+aproximados na horizontal para a composição caber num quadrado. Fonte guardada em
+`desenho-julia.png` e `desenho-julia.svg`.

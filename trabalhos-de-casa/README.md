@@ -160,13 +160,37 @@ sem visitas. Instruir sempre a juntar ao ecrã principal.
 trabalhos-de-casa/
 ├── index.html                              compilado, autónomo, não indexável
 ├── fonte.jsx                               código legível
-├── icone.png / icone.svg                   ampulheta, tijolo #B33A3A
+├── icone.png / icone.svg                   o desenho à mão, tijolo #B33A3A
+├── icone.py / traco-casa.txt               o que monta o ícone, e o traço vetorizado
+├── desenho-julia.png                       o traço dela limpo, em bruto — a fonte
 ├── README.md
 ├── CHANGELOG.md
 └── Trabalhos-de-casa-para-os-pais.docx     ficha de acompanhamento
 ```
 
 Construída com a skill `ferramentas-clinicas`.
+
+## O ícone
+
+**É o desenho à mão da Júlia**, vetorizado — não uma reconstrução. Uma casa com um coração no
+telhado e um livro aberto lá dentro, com o «a/b/c/d» por cima. Substituiu a ampulheta da versão
+1.0, e **substitui-a também dentro da app**, no arranque e no botão de começar: uma criança de 6
+anos reconhece pelo desenho que carregou na coisa certa.
+
+**Nenhum traço foi movido.** Ao contrário do ícone da Ponte casa–escola, esta composição já é mais
+alta do que larga e coube no quadrado sem se lhe tocar. Sobre o original fez-se apenas: limpar o
+papel e a sombra da fotografia, deitar fora as manchas com menos de 800 píxeis, reduzir a
+resolução antes de traçar, engrossar uniformemente, e colorir. Tudo documentado em `icone.py`.
+Gera-se com `python3 icone.py`; para refazer desde a fotografia, `python3 icone.py --refazer foto.png`.
+
+**Uma decisão tomada com conhecimento do custo:** a 60 píxeis, as linhas das páginas e o «a/b/c/d»
+juntam-se numa mancha. Foi testada e recusada uma versão com o traço mais grosso, que resolvia isso
+— mas achatava a diferença entre o traço grosso da casa e o traço fino das páginas, que é o que faz
+o desenho parecer feito à mão. **De relance, o ícone lê-se pela silhueta da casa e pela cor; ao
+perto, lê-se inteiro.**
+
+**O «a/b/c/d» é a parte que diz *escola*.** Sem ele, uma casa com um livro podia ser a leitura da
+noite. Por isso não se corta, mesmo sabendo que encolhe mal.
 
 ## Nota sobre o logótipo
 
