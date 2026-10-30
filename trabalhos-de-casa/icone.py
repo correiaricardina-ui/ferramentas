@@ -2,16 +2,16 @@
 """
 Ícone d'«Os trabalhos de casa sem guerra» — Ricardina Correia, Psicologia Pediátrica
 
-O símbolo é o desenho à mão da Júlia: uma casa com um coração no telhado e um
+O símbolo é um desenho à mão: uma casa com um coração no telhado e um
 livro aberto lá dentro, com o «a/b/c/d» por cima. Não foi redesenhado nem
-regularizado — o traço é o dela, com as irregularidades todas. Substituiu a
+regularizado — o traço é o original, com as irregularidades todas. Substituiu a
 ampulheta da versão 1.0.
 
     python3 icone.py                    gera icone.svg, icone.png e a prova
     python3 icone.py --refazer foto.png refaz o traço desde a fotografia
 
 O caminho vetorial vive à parte, em `traco-casa.txt`, porque tem cerca de 10 KB
-e tornaria este ficheiro ilegível. `desenho-julia.png` é o traço dela limpo, em
+e tornaria este ficheiro ilegível. `desenho-original.png` é o traço original limpo, em
 bruto, preto sobre branco: é a fonte se um dia se quiser refazer o ícone sem
 voltar à fotografia.
 
@@ -27,7 +27,7 @@ O que se fez ao original, e mais nada:
      qual, o traço desaparece quando o ícone encolhe;
   5. colorir de tijolo, a cor atribuída a esta ferramenta.
 
-Nenhum traço foi movido. A composição é a dela: ao contrário do ícone da Ponte
+Nenhum traço foi movido. A composição é a do desenho original: ao contrário do ícone da Ponte
 casa–escola, este desenho já é mais alto do que largo e cabe no quadrado sem se
 lhe tocar. Ocupa 80% da altura e 53% da largura — as faixas laterais são
 propositadas.
@@ -56,12 +56,12 @@ def limpar(caminho):
         if stats[i, cv2.CC_STAT_AREA] >= 800:
             fica[lab == i] = 255
     ys, xs = np.where(fica > 0)
-    Image.fromarray(255 - fica[ys.min():ys.max() + 1, xs.min():xs.max() + 1]).save("desenho-julia.png")
+    Image.fromarray(255 - fica[ys.min():ys.max() + 1, xs.min():xs.max() + 1]).save("desenho-original.png")
 
 def tracar():
-    """desenho-julia.png -> traco-casa.txt, o caminho já colocado no quadrado."""
+    """desenho-original.png -> traco-casa.txt, o caminho já colocado no quadrado."""
     import potrace
-    bw = (255 - np.array(Image.open("desenho-julia.png").convert("L"))) > 110
+    bw = (255 - np.array(Image.open("desenho-original.png").convert("L"))) > 110
     h, w = bw.shape
     peq = cv2.resize(bw.astype(np.uint8) * 255, (round(w * TRABALHO / h), TRABALHO),
                      interpolation=cv2.INTER_AREA) > 110

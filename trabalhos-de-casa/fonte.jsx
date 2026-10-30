@@ -1,8 +1,9 @@
 /* ===========================================================================
-   OS TRABALHOS DE CASA SEM GUERRA — versão 1.1
+   OS TRABALHOS DE CASA SEM GUERRA — versão 1.2
    Ricardina Correia · Psicologia Pediátrica
 
-   Dos 6 aos 12 anos. Vive no telemóvel do adulto; quem toca é a criança.
+   Pensada para os 6 aos 12 anos (a idade aceita dos 5 aos 14). Vive no telemóvel
+   do adulto; quem toca é a criança.
 
    O alvo não é o desempenho: é ARRANCAR e é TER FIM. O conflito dos trabalhos
    de casa tem quase sempre a mesma estrutura — a criança adia começar, o adulto
@@ -15,7 +16,7 @@
 
 const { useState, useEffect, useRef, useMemo } = React;
 
-const VERSAO = "1.1";
+const VERSAO = "1.2";
 const CHAVE = "trabalhos-de-casa:v1";
 
 /* --------------------------------------------------------------------------
@@ -29,7 +30,7 @@ const LOGOTIPO = (
   </svg>
 );
 /* --------------------------------------------------------------------------
-   O DESENHO — é o desenho à mão da Júlia, vetorizado, e não uma reconstrução
+   O DESENHO — é um desenho à mão, vetorizado, e não uma reconstrução
 
    Uma casa com um coração no telhado e um livro aberto lá dentro, com o
    «a/b/c/d» por cima. É o mesmo desenho do ícone da app: quem a junta ao ecrã
@@ -37,8 +38,8 @@ const LOGOTIPO = (
    sabe que carregou na coisa certa. Substituiu a ampulheta da versão 1.0.
 
    O caminho é gerado por `icone.py` e está em `traco-casa.txt`. Não se edita
-   à mão: as irregularidades todas são dela e é isso que o faz parecer um
-   desenho e não um símbolo.
+   à mão: as irregularidades todas são do traço original e é isso que o faz
+   parecer um desenho e não um símbolo.
    -------------------------------------------------------------------------- */
 const CAMINHO_CASA = "M31.8 89.8C31.1 89.7 29.3 89.7 28.0 89.7C25.0 89.8 24.9 89.7 25.1 88.7C25.1 88.1 25.1 87.9 24.9 87.5C24.6 87.1 24.6 86.6 24.8 81.5C24.8 78.4 24.9 74.2 24.8 72.0C24.7 67.3 24.8 62.8 24.9 58.8C24.9 57.1 25.0 53.4 25.1 50.6L25.2 45.4L23.8 45.3C23.0 45.2 22.2 45.0 21.9 44.9C21.5 44.6 21.4 44.5 21.4 43.7L21.3 42.8L22.9 41.1C26.3 37.6 29.7 33.5 29.7 33.0C29.7 32.9 30.0 32.4 30.5 31.8C31.0 31.1 31.3 30.6 31.3 30.5C31.3 30.4 31.7 30.0 32.0 29.6C32.4 29.2 33.0 28.6 33.3 28.2C33.7 27.8 34.5 26.7 35.3 25.8C37.1 23.6 37.4 23.1 38.6 21.5C39.7 20.0 42.1 17.0 43.1 16.1C43.4 15.8 43.7 15.4 43.7 15.3C43.7 15.2 43.8 15.1 44.0 15.0C44.4 14.8 47.7 11.0 47.8 10.7C47.9 10.1 48.2 10.0 50.0 10.0C51.7 10.0 51.7 10.0 52.2 10.5C52.4 10.8 52.8 11.4 53.1 11.9C54.5 14.7 56.4 17.4 58.8 19.8C59.4 20.4 60.0 21.2 60.3 21.6C60.6 22.0 61.3 22.8 61.9 23.5C62.6 24.2 63.8 25.6 64.6 26.6C65.4 27.6 66.9 29.4 68.0 30.6C70.2 33.2 71.3 34.5 72.4 35.8C74.6 38.4 75.8 39.7 77.0 40.7C77.7 41.4 78.3 42.0 78.5 42.2C78.6 42.4 78.7 43.1 78.7 43.7C78.7 44.7 78.6 44.8 78.2 45.0C78.0 45.1 77.3 45.2 76.6 45.2L75.4 45.2L75.3 46.5C75.2 47.3 75.1 48.7 75.0 49.8C74.8 52.6 74.6 57.2 74.6 63.2C74.6 66.5 74.5 69.5 74.3 70.6C74.1 72.6 74.2 77.4 74.5 84.7C74.7 88.6 74.6 88.9 73.9 89.6L73.6 90.0L53.4 90.0C42.3 89.9 32.6 89.9 31.8 89.8ZM65.8 87.5L71.3 87.5L71.4 87.1C71.6 86.5 71.5 83.9 71.3 78.3C71.1 74.2 71.1 72.7 71.3 70.8C71.4 69.4 71.6 64.8 71.6 59.8C71.6 53.8 71.7 50.5 71.9 49.2C72.0 48.1 72.1 46.8 72.1 46.3L72.1 45.3L70.7 45.4C69.4 45.5 69.2 45.4 68.7 45.2C67.8 44.6 67.6 43.7 68.3 43.0C68.7 42.6 68.9 42.5 71.3 42.3L73.8 42.1L73.3 41.7C73.1 41.5 72.4 40.8 71.9 40.1C71.4 39.5 70.9 38.7 70.6 38.5C70.4 38.3 69.9 37.7 69.6 37.2C69.2 36.8 68.1 35.5 67.1 34.3C66.0 33.2 64.2 30.9 62.9 29.3C60.8 26.7 59.4 25.1 55.6 20.9C54.9 20.2 54.0 19.2 53.6 18.7C52.2 16.8 51.2 15.5 51.2 15.4C51.2 15.4 50.9 14.9 50.5 14.5C50.1 14.0 49.8 13.5 49.8 13.3C49.8 12.8 43.7 19.7 41.3 22.9C40.7 23.7 39.5 25.3 38.5 26.5C37.6 27.7 36.5 29.1 36.2 29.6C35.8 30.2 35.1 31.2 34.6 31.9C32.8 34.4 31.2 36.7 30.4 37.6C30.1 38.1 29.3 39.0 28.8 39.7C28.3 40.3 27.7 41.2 27.4 41.5C27.0 41.9 26.9 42.2 27.0 42.2C27.4 42.2 29.2 42.1 30.3 42.1C31.4 42.0 31.9 42.2 32.6 43.2C33.1 43.9 33.1 44.3 32.5 44.9C32.1 45.3 31.9 45.4 31.4 45.3C31.0 45.2 30.1 45.2 29.4 45.3L28.1 45.4L28.2 46.9C28.2 47.7 28.3 48.5 28.2 48.5C28.0 48.9 27.7 64.2 27.7 72.7C27.7 76.6 27.6 80.7 27.6 81.8C27.6 83.0 27.6 84.6 27.6 85.4L27.7 86.8L28.3 86.7C28.7 86.7 29.5 86.7 30.2 86.8C31.0 87.0 34.8 87.1 41.2 87.1C46.5 87.1 52.8 87.3 55.1 87.4C57.4 87.5 59.5 87.6 59.8 87.5C60.0 87.5 62.7 87.5 65.8 87.5ZM45.8 80.4C44.6 79.8 43.4 79.5 39.9 78.7C37.5 78.1 35.3 77.7 34.9 77.7C33.8 77.7 33.6 77.4 33.7 76.3C33.8 75.7 33.9 75.2 34.0 75.0C34.5 74.1 35.0 69.7 35.2 65.3C35.3 63.5 35.4 61.1 35.4 60.0C35.5 58.7 35.5 58.1 35.4 58.0C35.0 57.6 35.2 57.1 35.9 56.5C36.4 56.0 36.6 55.8 36.9 55.9C37.1 56.0 37.8 56.1 38.4 56.1C38.9 56.2 39.6 56.4 39.8 56.5C40.1 56.6 40.7 56.7 41.2 56.7C41.7 56.8 42.9 57.0 44.0 57.2C47.5 57.8 49.9 57.6 53.2 56.6C54.0 56.4 55.4 56.0 56.5 55.8C62.0 54.8 63.2 54.5 63.6 54.2C64.2 53.7 64.4 53.7 64.8 54.2C65.2 54.6 65.3 55.2 64.9 55.5C64.7 55.7 64.6 56.2 64.7 60.3C64.9 67.3 65.1 72.9 65.4 73.3C65.8 74.1 64.8 75.0 63.5 75.0C63.1 75.0 62.4 75.1 62.0 75.2C61.1 75.4 57.7 76.6 55.3 77.6C54.3 78.0 52.5 78.8 51.3 79.2C50.2 79.7 48.9 80.3 48.5 80.6C48.1 80.9 47.7 81.2 47.6 81.2C47.5 81.2 46.7 80.8 45.8 80.4ZM47.0 73.2C47.1 72.6 47.2 70.6 47.3 68.8L47.4 65.4L45.9 65.4C43.3 65.4 38.3 63.9 37.1 62.9C36.9 62.6 36.8 62.7 36.8 63.7L36.8 64.8L37.3 64.6C37.7 64.5 38.0 64.5 38.6 64.7C39.1 64.9 39.8 65.1 40.2 65.2C44.0 66.0 46.2 66.5 46.4 66.7C46.8 67.0 46.7 67.6 46.3 67.8L46.0 68.0L46.3 68.3C46.8 68.6 46.8 69.1 46.3 69.3C45.7 69.7 44.7 69.6 41.8 68.9C40.3 68.5 38.8 68.1 38.4 68.1C38.0 68.0 37.6 67.9 37.3 67.7C36.8 67.5 36.7 67.6 36.7 68.2C36.7 68.6 36.7 68.7 36.9 68.6C37.2 68.5 41.5 69.4 43.2 69.9C43.7 70.1 44.5 70.2 45.1 70.2C46.4 70.2 47.0 70.5 47.0 71.0C47.0 71.2 46.8 71.5 46.6 71.6C46.0 72.0 44.8 71.9 41.2 71.0C39.6 70.6 38.2 70.3 38.0 70.3C37.9 70.3 37.5 70.2 37.1 70.0L36.5 69.7L36.5 70.1C36.5 70.3 36.6 70.5 36.7 70.4C36.8 70.4 37.4 70.5 38.2 70.7C40.2 71.3 42.9 72.0 44.4 72.2C45.2 72.3 45.9 72.4 46.1 72.5C46.9 72.8 46.3 73.8 45.3 73.8L44.8 73.8L45.1 74.1C45.6 74.4 45.6 74.9 45.1 75.2C44.7 75.4 44.1 75.3 41.8 74.8C40.8 74.5 39.5 74.2 38.8 74.1C38.0 73.9 37.1 73.7 36.8 73.5C36.4 73.3 36.1 73.2 36.1 73.3C36.0 73.5 36.8 73.9 37.9 74.2C40.3 74.7 43.4 75.5 43.6 75.7C44.0 76.0 43.9 76.5 43.4 76.7C43.1 76.8 42.6 76.8 41.0 76.4C39.8 76.1 38.7 75.8 38.3 75.7C38.0 75.7 37.3 75.5 36.8 75.3C36.2 75.1 35.8 75.0 35.7 75.0C35.7 75.0 35.7 75.2 35.7 75.4C35.7 75.7 35.8 75.8 36.5 75.9C36.9 76.0 38.3 76.3 39.6 76.7C42.1 77.3 43.4 77.6 43.9 77.6C44.4 77.6 45.8 78.1 46.2 78.4L46.6 78.7L46.7 76.5C46.7 75.4 46.9 73.9 47.0 73.2ZM52.2 76.9L53.4 76.4L52.5 76.4C51.4 76.4 50.8 76.1 50.8 75.6C50.8 75.1 51.3 74.8 52.0 74.8C52.8 74.8 54.5 74.3 56.9 73.4C58.0 73.0 59.5 72.4 60.2 72.2C60.9 71.9 61.7 71.6 62.0 71.4C62.3 71.3 62.7 71.2 62.8 71.3C63.1 71.3 63.2 71.3 63.2 70.9C63.2 70.7 63.1 70.5 63.1 70.5C63.0 70.5 62.6 70.7 62.0 71.0C61.3 71.4 55.4 73.4 52.4 74.2C51.7 74.4 50.9 74.1 50.9 73.6C50.8 73.0 51.2 72.8 53.6 72.2C57.5 71.1 60.4 70.2 61.7 69.5C62.4 69.2 63.0 68.9 63.0 68.9C63.1 69.0 63.0 64.8 62.9 63.6L62.8 62.7L62.3 63.0C61.2 63.6 54.5 65.7 52.6 66.0C52.0 66.0 51.2 65.5 51.4 65.1C51.6 64.6 52.3 64.3 54.7 63.7C57.5 63.1 59.5 62.5 61.0 61.9C61.9 61.5 62.0 61.5 62.4 61.7L62.8 62.0L62.9 60.7C63.1 58.5 63.0 56.5 62.8 56.5C62.7 56.5 62.0 56.7 61.2 56.8C60.4 57.0 58.9 57.3 57.9 57.5C55.5 57.9 50.3 59.3 50.3 59.6C50.3 59.7 50.3 63.8 50.3 68.7C50.2 77.6 50.2 77.6 50.6 77.5C50.8 77.4 51.5 77.1 52.2 76.9ZM60.5 73.8C61.3 73.6 62.2 73.3 62.6 73.2C63.0 73.2 63.2 73.0 63.2 72.8C63.2 72.6 62.8 72.7 60.9 73.5C59.6 74.0 58.5 74.4 58.5 74.5C58.5 74.5 58.6 74.5 58.8 74.4C58.9 74.4 59.7 74.1 60.5 73.8ZM44.4 73.7C44.3 73.7 44.1 73.7 44.0 73.7C43.8 73.8 43.9 73.8 44.2 73.8C44.4 73.8 44.5 73.8 44.4 73.7ZM38.8 72.4C38.4 72.3 37.9 72.2 37.8 72.2C37.6 72.2 37.8 72.3 38.2 72.4C39.1 72.7 39.6 72.7 38.8 72.4ZM36.8 71.9C36.8 71.9 36.7 71.8 36.6 71.8C36.4 71.7 36.3 71.8 36.3 71.9C36.3 72.1 36.4 72.1 36.6 72.1C36.7 72.0 36.8 71.9 36.8 71.9ZM51.2 71.9C50.8 71.6 50.7 71.1 51.1 70.9C51.2 70.8 52.2 70.4 53.3 70.1C55.1 69.6 59.4 68.1 61.2 67.4C61.8 67.2 62.1 67.1 62.4 67.3C63.1 67.6 62.9 68.2 61.8 68.7C60.3 69.5 53.3 71.9 52.1 72.1C51.8 72.2 51.4 72.1 51.2 71.9ZM50.9 67.9C50.0 67.3 50.7 66.7 52.6 66.6C54.7 66.4 58.8 65.5 60.6 64.7C61.7 64.2 62.2 64.4 62.1 65.1C62.1 65.7 60.9 66.3 58.5 67.0C56.0 67.7 54.8 68.0 52.9 68.1C51.5 68.2 51.2 68.1 50.9 67.9ZM43.8 67.6C43.2 67.4 42.7 67.4 42.6 67.4C42.4 67.5 43.8 67.8 44.3 67.8C44.6 67.8 44.3 67.7 43.8 67.6ZM41.6 67.1C41.6 67.0 41.4 67.0 41.3 67.1C41.2 67.1 41.2 67.1 41.4 67.2C41.6 67.2 41.7 67.1 41.6 67.1ZM38.5 66.5C39.0 66.6 39.4 66.6 39.5 66.6C39.5 66.5 39.4 66.5 39.3 66.5C39.1 66.5 38.5 66.2 37.9 65.9L36.8 65.4L36.8 66.0C36.8 66.6 36.8 66.7 37.3 66.5C37.6 66.3 37.9 66.3 38.5 66.5ZM47.4 62.7C47.4 62.7 46.0 62.6 44.2 62.5C40.3 62.3 39.4 62.2 38.6 61.8C37.9 61.4 37.8 61.0 38.4 60.6C38.7 60.4 39.0 60.4 40.3 60.6C41.2 60.7 42.9 60.9 44.0 60.9C45.1 61.0 46.4 61.0 46.9 61.1C47.6 61.2 47.7 61.2 47.7 60.8C47.7 60.6 47.7 60.2 47.8 60.0C47.9 59.7 47.8 59.7 46.8 59.7C45.9 59.7 40.8 58.9 39.2 58.5C38.2 58.2 37.1 58.0 37.1 58.0C37.1 58.1 37.0 58.9 37.0 59.9C36.9 61.5 36.9 61.8 37.2 61.7C37.3 61.6 37.7 61.7 38.3 62.0C39.4 62.5 43.3 63.6 45.2 63.8C45.8 63.9 46.6 64.1 46.9 64.3L47.4 64.6L47.5 63.7C47.5 63.2 47.5 62.8 47.4 62.7ZM52.4 63.1C51.9 62.7 51.9 62.2 52.4 61.9C52.8 61.6 52.8 61.6 52.5 61.4C52.3 61.3 52.2 61.0 52.2 60.7C52.2 60.2 52.7 60.0 55.2 59.3C56.2 59.1 58.0 58.6 59.1 58.2C60.7 57.7 61.1 57.7 61.4 57.8C62.0 58.1 62.1 58.5 61.7 58.8C61.4 59.1 57.7 60.3 54.5 61.3L53.4 61.7L54.3 61.6C55.5 61.4 57.6 60.8 59.5 60.1C61.3 59.4 61.9 59.4 62.0 60.2C62.0 60.6 61.9 60.7 60.9 61.2C57.0 62.9 53.3 63.7 52.4 63.1ZM41.1 54.5C40.8 54.3 40.2 53.8 39.7 53.3C39.1 52.6 38.8 52.2 38.8 51.8C38.8 51.3 39.3 50.8 39.8 50.8C39.9 50.8 40.5 51.3 41.0 51.9C41.6 52.4 41.9 52.8 41.8 52.5C41.4 52.1 41.3 50.7 41.7 50.1C41.9 49.9 42.2 49.6 42.4 49.6C43.0 49.4 44.3 50.0 44.5 50.5C44.6 50.8 44.8 51.0 44.9 51.2C45.3 51.5 45.2 52.4 44.8 52.7C44.6 52.9 44.4 52.9 44.2 52.8C44.0 52.8 43.7 52.8 43.4 52.9C43.0 53.1 42.7 53.1 42.5 53.0C42.2 52.8 42.2 52.8 42.4 53.1C42.6 53.6 42.4 54.3 41.9 54.6C41.6 54.8 41.5 54.8 41.1 54.5ZM55.2 54.2C54.9 53.9 54.5 53.7 54.4 53.7C54.0 53.7 52.8 52.7 52.8 52.4C52.8 52.3 52.8 52.2 52.7 52.2C52.5 52.2 52.4 52.4 52.2 53.3C52.0 54.3 50.8 54.4 50.6 53.4L50.5 53.0L50.0 53.3C49.4 53.8 48.5 53.8 47.8 53.2C47.3 52.7 47.2 52.6 46.9 50.8C46.6 48.4 46.6 48.4 47.1 48.1C47.5 47.8 47.5 47.8 47.9 48.1C48.3 48.3 48.3 48.5 48.3 49.1L48.3 49.8L48.9 49.7C49.9 49.6 50.8 50.3 50.8 51.2C50.8 51.3 50.9 51.5 51.0 51.5C51.1 51.5 51.3 50.6 51.6 49.6C52.0 48.0 52.1 47.6 52.5 47.3C52.8 47.0 52.9 47.0 53.2 47.2C53.8 47.6 53.9 47.9 53.7 48.5C53.6 48.8 53.4 49.3 53.3 49.5L53.2 50.0L53.7 49.7C54.4 49.3 54.8 49.2 55.3 49.6C55.8 49.9 55.8 51.1 55.4 51.3C55.1 51.5 55.1 51.5 55.4 51.7C55.6 51.9 55.8 52.0 55.9 51.9C56.0 51.9 56.4 51.2 56.9 50.3C57.8 48.6 58.2 48.3 58.9 48.7C59.3 49.0 59.3 49.1 59.3 49.5C59.2 49.7 59.0 50.1 58.9 50.2C58.8 50.4 58.6 50.7 58.4 50.9L58.1 51.3L58.8 51.0C59.1 50.8 59.6 50.7 59.9 50.7C60.3 50.8 60.3 50.7 60.5 50.2C60.5 49.9 60.8 49.5 61.0 49.3C61.4 49.0 61.6 49.0 61.9 49.1C62.4 49.4 62.4 49.8 62.1 51.1C62.0 51.5 61.8 52.3 61.7 52.7C61.6 53.7 60.9 54.6 60.4 54.4C60.2 54.2 59.9 54.3 59.7 54.4C59.4 54.6 59.1 54.7 58.9 54.7C58.5 54.7 57.5 53.6 57.5 53.1L57.5 52.8L57.2 53.2C57.0 53.4 56.8 53.7 56.8 53.8C56.8 54.0 56.0 54.7 55.8 54.7C55.7 54.7 55.4 54.4 55.2 54.2ZM55.0 51.4C55.0 51.3 54.5 51.2 54.4 51.3C54.4 51.4 54.5 51.5 54.7 51.5C54.8 51.5 55.0 51.5 55.0 51.4ZM46.5 38.6C44.2 36.1 42.6 34.0 42.0 32.6C41.8 31.8 41.7 30.1 41.9 29.4C42.3 28.0 44.0 26.7 45.6 26.6C46.4 26.5 46.7 26.5 47.5 27.0L48.5 27.4L49.2 26.9C50.1 26.1 51.8 25.3 52.4 25.3C53.5 25.3 54.6 25.8 55.3 26.5C56.1 27.5 56.5 29.1 56.2 30.7C55.7 33.5 52.2 38.4 50.0 39.5C49.6 39.7 49.0 39.8 48.5 39.8C47.7 39.8 47.7 39.8 46.5 38.6ZM49.7 36.0C50.8 34.9 51.7 33.5 52.3 32.4C52.6 31.6 52.8 31.2 52.8 30.3C52.8 28.9 52.7 28.8 52.0 28.9C51.6 29.0 51.1 29.3 50.4 30.0C48.8 31.6 47.9 31.7 46.6 30.1C45.9 29.3 45.6 29.2 45.1 29.6C44.3 30.3 45.1 32.3 47.3 35.1C48.1 36.1 48.8 36.8 48.8 36.8C48.9 36.8 49.3 36.5 49.7 36.0Z";
 function Desenho({ tamanho = 60, className = "" }) {
@@ -151,6 +152,12 @@ const CARTAS_EXTRA = {
   ],
 };
 
+/* Cartas escritas pelos pais: ficam em `dados.cartasProprias`, cada uma com a
+   família e o baralho a que pertence. Desligam-se e ligam-se como as outras. */
+function propriasDe(dados, grande) {
+  return (dados.cartasProprias || []).filter((c) => !!c.grande === !!grande);
+}
+
 function baralhoDe(dados, grande) {
   const base = grande ? BARALHO_GRANDE : BARALHO_PEQUENO;
   const extra = [];
@@ -160,7 +167,7 @@ function baralhoDe(dados, grande) {
     }
   });
   const fora = (dados.cartasDesligadas || {})[grande ? "grande" : "pequeno"] || [];
-  return [...base, ...extra].filter((c) => !fora.includes(c.id));
+  return [...base, ...extra, ...propriasDe(dados, grande)].filter((c) => !fora.includes(c.id));
 }
 
 /* Não repete uma carta enquanto não tiver passado por todas as outras. */
@@ -215,6 +222,20 @@ const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julh
 const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sab"];
 const NOME_DIA = { dom: "domingo", seg: "segunda", ter: "terça", qua: "quarta",
                    qui: "quinta", sex: "sexta", sab: "sábado" };
+const ORDEM_DIAS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"];
+
+/* Idade escrita pelos pais: aceita qualquer valor de 5 a 14. O limite aplica-se
+   só ao confirmar, nunca a cada tecla — escrever «11» passa por «1». */
+function idadeValida(texto, anterior) {
+  const n = parseInt(String(texto).trim(), 10);
+  if (Number.isNaN(n)) return anterior;
+  return Math.max(5, Math.min(14, n));
+}
+function minutosValidos(texto, anterior, min, max) {
+  const n = parseInt(String(texto).trim(), 10);
+  if (Number.isNaN(n)) return anterior;
+  return Math.max(min, Math.min(max, n));
+}
 
 function iso(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -244,24 +265,52 @@ function mmss(seg) {
 const CORES = ["#E24B78", "#12A594", "#D97008", "#7B5BD6", "#2E6FB7", "#4D8B31", "#A4553A", "#5B6BD6"];
 const novoId = () => Math.random().toString(36).slice(2, 10);
 
+/* Lista de partida das disciplinas — só para instalações novas, e editável.
+   Quem já usa a app mantém a sua lista, que nunca é tocada. */
+const DISCIPLINAS_DE_PARTIDA = ["Português", "Matemática", "Estudo do Meio", "Inglês"];
+
+function horasIguais(h) {
+  const o = {};
+  ORDEM_DIAS.forEach((d) => { o[d] = h; });
+  return o;
+}
+
 function estadoInicial() {
   return {
     versao: 1,
     criadoEm: hojeLogico(),
     config: {
       nome: "", idade: 8, codigo: "", horaCombinada: "17:30",
+      /* uma hora por dia da semana; "" = sem sessão prevista nesse dia */
+      horasPorDia: horasIguais("17:30"),
       bloco: 15, pausa: 5, mostrarBarra: true,
+      /* opções pensadas para quem reage mal ao tempo visível; desligadas por omissão */
+      esconderTempo: false,
+      /* sinal de arranque no bloco: a primeira ação combinada. Sem efeito no carimbo. */
+      primeiraAcao: false, primeiraAcaoTexto: "Escrever a primeira linha",
+      /* se a criança pode juntar uma disciplina que não está na lista */
+      criancaJuntaDisciplinas: false,
       carimbosPorCartao: 8, arranqueVisto: false,
     },
-    disciplinas: [],
+    disciplinas: DISCIPLINAS_DE_PARTIDA.map((nome, i) => ({ id: novoId(), nome, cor: CORES[i % CORES.length] })),
     cartasDesligadas: { pequeno: [], grande: [] },
     cartasExtra: { ecras: false, doces: false },
+    cartasProprias: [],    // [{ id, f, grande, t }] escritas pelos pais
     baralho: { pequenoUsadas: [], grandeUsadas: [] },
     cartao: [],            // [{ data, disciplinaId, aHoras }]
     cartoesCompletos: [],  // [{ data, premio }]
     sessoes: {},           // "data": ver sessaoVazia
     aberturas: {},
   };
+}
+
+/* Cada trabalho escrito tem um `modo`: "adulto" (o difícil, com um adulto ao pé:
+   vai para os blocos), "sozinha" (a criança faz por si) ou nenhum (por arrumar).
+   `comApp` mantém-se como espelho de modo === "adulto", e é o que as sessões
+   guardadas antes da 1.2 já têm. */
+function normalizarTpc(t) {
+  const modo = t.modo || (t.comApp ? "adulto" : undefined);
+  return { ...t, modo, comApp: modo === "adulto" };
 }
 
 function sessaoVazia() {
@@ -275,8 +324,12 @@ async function lerArquivo() {
     const r = await window.storage.get(CHAVE);
     if (!r || !r.value) return estadoInicial();
     const d = JSON.parse(r.value), base = estadoInicial();
+    const cfg = { ...base.config, ...(d.config || {}) };
+    /* Quem já usa a app tinha uma só hora combinada: passa a valer nos sete dias,
+       e o comportamento fica igual até os pais mudarem alguma. */
+    if (!(d.config && d.config.horasPorDia)) cfg.horasPorDia = horasIguais(cfg.horaCombinada || "17:30");
     return { ...base, ...d,
-      config: { ...base.config, ...(d.config || {}) },
+      config: cfg,
       cartasDesligadas: { ...base.cartasDesligadas, ...(d.cartasDesligadas || {}) },
       cartasExtra: { ...base.cartasExtra, ...(d.cartasExtra || {}) },
       baralho: { ...base.baralho, ...(d.baralho || {}) } };
@@ -293,10 +346,25 @@ function disciplinaPorId(dados, id) { return dados.disciplinas.find((d) => d.id 
 /* Começou dentro de quinze minutos da hora combinada. Não tira nada a ninguém:
    só acrescenta uma estrela ao carimbo. Chegar tarde nunca custa o carimbo —
    penalizar uma tarde má é a forma mais rápida de perder a criança. */
-function comecouAHoras(dados, sessao) {
+/* A hora combinada é do DIA da semana, não da disciplina. Dia sem hora = sem
+   sessão prevista: a criança pode fazê-la na mesma, só não há estrela. */
+function horaDoDia(dados, data) {
+  const h = (dados.config.horasPorDia || {})[diaSemana(data)];
+  return h || "";
+}
+
+/* A hora que valia quando a sessão arrancou fica guardada nela: mudar as horas
+   depois não reescreve o passado. Sessões anteriores à 1.2 usam a do dia. */
+function horaDaSessao(dados, sessao, data) {
+  return sessao.horaCombinada !== undefined ? sessao.horaCombinada : horaDoDia(dados, data);
+}
+
+function comecouAHoras(dados, sessao, data) {
   if (!sessao.inicioEm) return false;
+  const h = horaDaSessao(dados, sessao, data);
+  if (!h) return false;
   const d = new Date(sessao.inicioEm);
-  return (d.getHours() * 60 + d.getMinutes()) <= emMinutos(dados.config.horaCombinada) + 15;
+  return (d.getHours() * 60 + d.getMinutes()) <= emMinutos(h) + 15;
 }
 
 /* --------------------------------------------------------------------------
@@ -409,21 +477,34 @@ const MESA = [
 
 function Sessao({ dados, data, atualizar, aoSair }) {
   const s = sessaoDe(dados, data);
+  const cfg = dados.config;
   const [passo, setPasso] = useState(s.terminou ? "fim" : "tpc");
-  const [tpcs, setTpcs] = useState(s.tpcs.length ? s.tpcs : []);
+  const [tpcs, setTpcs] = useState(() => (s.tpcs || []).map(normalizarTpc));
   const [novo, setNovo] = useState({ disciplinaId: "", texto: "" });
+  const [aviso, setAviso] = useState("");
+  const [avisoContinuar, setAvisoContinuar] = useState("");
+  const [outra, setOutra] = useState({ aberta: false, nome: "" });
   const [mesa, setMesa] = useState([]);
   const [restam, setRestam] = useState(0);
   const [bloco, setBloco] = useState(0);
+  const [primeiraFeita, setPrimeiraFeita] = useState(false);
   const fim = useRef(0);
 
   const ativas = dados.disciplinas;
-  const escolhidos = tpcs.filter((t) => t.comApp);
+  const escolhidos = tpcs.filter((t) => t.modo === "adulto");
+  const porMim = tpcs.filter((t) => t.modo === "sozinha");
+  const porArrumar = tpcs.filter((t) => !t.modo);
 
   function gravar(campos) {
     atualizar((d) => {
       d.sessoes = { ...d.sessoes, [data]: { ...sessaoDe(d, data), ...campos } };
     });
+  }
+
+  /* A lista escreve-se e guarda-se logo: sair a meio e voltar não a apaga. */
+  function guardarLista(lista) {
+    setTpcs(lista);
+    gravar({ tpcs: lista, comApp: lista.filter((t) => t.modo === "adulto").map((t) => t.id) });
   }
 
   /* relógio dos blocos e das pausas */
@@ -440,6 +521,7 @@ function Sessao({ dados, data, atualizar, aoSair }) {
           else { setPasso("pausa"); arrancarRelogio(dados.config.pausa); }
         } else {
           setBloco((b) => b + 1);
+          setPrimeiraFeita(false);
           setPasso("bloco"); arrancarRelogio(dados.config.bloco);
         }
       }
@@ -452,20 +534,57 @@ function Sessao({ dados, data, atualizar, aoSair }) {
     setRestam(minutos * 60);
   }
 
+  /* «Juntar» diz sempre o que falta. Não se escolhe uma disciplina por omissão:
+     ficava registada uma disciplina que ninguém escolheu, e o Resumo diz em que
+     disciplinas o trabalho para. */
   function juntarTpc() {
-    if (!novo.disciplinaId) return;
-    setTpcs((l) => [...l, { id: novoId(), ...novo, texto: novo.texto.trim(), comApp: false }]);
+    if (!novo.disciplinaId) {
+      setAviso("Falta escolher a disciplina — toca numa das de cima, e depois em Juntar.");
+      return;
+    }
+    setAviso("");
+    guardarLista([...tpcs, normalizarTpc({ id: novoId(), disciplinaId: novo.disciplinaId,
+                                           texto: novo.texto.trim() })]);
     setNovo({ disciplinaId: "", texto: "" });
   }
-  function alternarApp(id) {
-    setTpcs((l) => l.map((t) => t.id === id ? { ...t, comApp: !t.comApp } : t));
+  function juntarDisciplina() {
+    const nome = outra.nome.trim();
+    if (!nome) return;
+    const existente = ativas.find((x) => x.nome.toLowerCase() === nome.toLowerCase());
+    const id = existente ? existente.id : novoId();
+    if (!existente) {
+      atualizar((d) => {
+        d.disciplinas = [...d.disciplinas, { id, nome, cor: CORES[d.disciplinas.length % CORES.length] }];
+      });
+    }
+    setNovo((n) => ({ ...n, disciplinaId: id }));
+    setOutra({ aberta: false, nome: "" });
+    setAviso("");
   }
+  /* Tocar outra vez no mesmo botão desfaz: o trabalho volta a «por arrumar». */
+  function arrumar(id, modo) {
+    guardarLista(tpcs.map((t) => {
+      if (t.id !== id) return t;
+      const novoModo = t.modo === modo ? undefined : modo;
+      return { ...t, modo: novoModo, comApp: novoModo === "adulto", quisMostrar: false };
+    }));
+    setAvisoContinuar("");
+  }
+  function alternarMostrar(id) {
+    guardarLista(tpcs.map((t) => t.id === id ? { ...t, quisMostrar: !t.quisMostrar } : t));
+  }
+  function tirar(id) { guardarLista(tpcs.filter((t) => t.id !== id)); }
 
-  function comecar() {
+  function comecar(previsao) {
     const agora = Date.now();
-    gravar({ tpcs, comApp: escolhidos.map((t) => t.id), inicioEm: agora,
+    /* o tempo até começar conta desde o PRIMEIRO arranque do dia: sair a meio e
+       voltar mais tarde não o empurra para a frente */
+    gravar({ tpcs, comApp: escolhidos.map((t) => t.id), previsao,
+             inicioEm: s.inicioEm || agora,
+             ...(s.inicioEm ? {} : { horaCombinada: horaDoDia(dados, data) }),
+             blocoMin: cfg.bloco, pausaMin: cfg.pausa,
              blocos: escolhidos.length, blocoAtual: 0 });
-    setBloco(0); setPasso("bloco"); arrancarRelogio(dados.config.bloco);
+    setBloco(0); setPrimeiraFeita(false); setPasso("bloco"); arrancarRelogio(cfg.bloco);
   }
 
   function terminar() {
@@ -475,8 +594,8 @@ function Sessao({ dados, data, atualizar, aoSair }) {
       d.sessoes = { ...d.sessoes, [data]: ses };
       /* o carimbo é atribuído aqui: cumpriu-se o combinado com o tempo */
       if (!(d.cartao || []).some((c) => c.data === data)) {
-        const disciplinaId = (ses.tpcs.find((t) => t.comApp) || {}).disciplinaId || null;
-        d.cartao = [...(d.cartao || []), { data, disciplinaId, aHoras: comecouAHoras(d, ses) }];
+        const disciplinaId = ((ses.tpcs || []).find((t) => t.comApp || t.modo === "adulto") || {}).disciplinaId || null;
+        d.cartao = [...(d.cartao || []), { data, disciplinaId, aHoras: comecouAHoras(d, ses, data) }];
       }
     });
   }
@@ -490,44 +609,120 @@ function Sessao({ dados, data, atualizar, aoSair }) {
         </Envelope>
       );
     }
+    const semAdulto = !escolhidos.length;
+    const razao = tpcs.length
+      ? "Para continuar, toca em «Com um adulto ao pé» num dos trabalhos — é com esses que se fazem os blocos."
+      : "Para continuar, escreve primeiro o que há para hoje.";
+
+    const linha = (t, cabecalho, acoes) => {
+      const d = disciplinaPorId(dados, t.disciplinaId);
+      return (
+        <div key={t.id} className="rounded-xl border border-contorno bg-sup px-3 py-2.5">
+          <div className="flex items-center gap-2.5">
+            <Ponto cor={d ? d.cor : "#9FB6D0"} />
+            <span className="min-w-0 flex-1">
+              <span className="text-[14px] font-medium text-texto">{d ? d.nome : "—"}</span>
+              {t.texto && <span className="block truncate text-[13px] text-sec">{t.texto}</span>}
+            </span>
+            {cabecalho}
+          </div>
+          {acoes}
+        </div>
+      );
+    };
+
     return (
       <Envelope aoSair={aoSair} titulo="Trabalhos de hoje">
         <div className="text-[14px] leading-relaxed text-sec">
-          Escreve tudo o que há para hoje. Depois escolhe <span className="font-semibold text-texto">um ou dois</span> para
-          fazer com a app — os difíceis, os que costumas deixar para o fim.
+          Escreve tudo o que há para hoje. Depois toca em cada trabalho:{" "}
+          <span className="font-semibold text-texto">faço por mim</span> ou{" "}
+          <span className="font-semibold text-texto">com um adulto ao pé</span>. Só os que ficam com
+          o adulto — os difíceis, os que costumas deixar para o fim — fazem a sessão com a app.
         </div>
 
-        <div className="mt-4 space-y-1.5">
-          {tpcs.map((t) => {
-            const d = disciplinaPorId(dados, t.disciplinaId);
-            return (
-              <button key={t.id} onClick={() => alternarApp(t.id)}
-                className={"flex w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transicao " +
-                  (t.comApp ? "border-transparent" : "border-contorno bg-sup")}
-                style={t.comApp ? { background: (d ? d.cor : TIJOLO) + "18", borderColor: d ? d.cor : TIJOLO } : {}}>
-                <Ponto cor={d ? d.cor : "#9FB6D0"} />
-                <span className="min-w-0 flex-1">
-                  <span className="text-[14px] font-medium text-texto">{d ? d.nome : "—"}</span>
-                  {t.texto && <span className="block truncate text-[13px] text-sec">{t.texto}</span>}
-                </span>
-                {t.comApp && <span className="shrink-0 text-[11px] font-semibold" style={{ color: d ? d.cor : TIJOLO }}>com a app</span>}
+        <Rotulo className="mt-5">Todos os trabalhos de hoje</Rotulo>
+        <div className="mt-2 space-y-1.5">
+          {porArrumar.map((t) => linha(
+            t,
+            <button className="px-1 text-[13px] text-magenta" aria-label="Tirar este trabalho"
+                    onClick={() => tirar(t.id)}>×</button>,
+            <div className="mt-2 flex gap-2">
+              <button onClick={() => arrumar(t.id, "sozinha")}
+                className="flex-1 rounded-lg border border-contorno bg-sup2 py-2 text-[13px] text-texto transicao active:bg-contorno">
+                Faço por mim
               </button>
-            );
-          })}
+              <button onClick={() => arrumar(t.id, "adulto")}
+                className="flex-1 rounded-lg border py-2 text-[13px] font-medium text-texto transicao"
+                style={{ borderColor: TIJOLO, background: TIJOLO + "12" }}>
+                Com um adulto ao pé
+              </button>
+            </div>
+          ))}
           {!tpcs.length && <Vazio>Nada escrito ainda.</Vazio>}
+          {!!tpcs.length && !porArrumar.length && (
+            <div className="py-2 text-center text-[13px] text-rot">Já arrumaste todos.</div>
+          )}
         </div>
 
-        <div className="mt-4 rounded-xl border border-contorno p-3">
+        {!!porMim.length && (
+          <>
+            <Rotulo className="mt-5">Faço por mim</Rotulo>
+            <div className="mt-2 space-y-1.5">
+              {porMim.map((t) => linha(
+                t,
+                <button className="px-1 text-[13px] text-sec" onClick={() => arrumar(t.id, "sozinha")}>Desfazer</button>,
+                <button onClick={() => alternarMostrar(t.id)}
+                  className={"mt-2 w-full rounded-lg border py-1.5 text-[12px] transicao " +
+                    (t.quisMostrar ? "border-transparent text-white" : "border-contorno bg-sup text-sec")}
+                  style={t.quisMostrar ? { background: TIJOLO } : {}}>
+                  {t.quisMostrar ? "✓ Quero mostrar" : "Quero mostrar"}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {!!escolhidos.length && (
+          <>
+            <Rotulo className="mt-5">Com um adulto ao pé</Rotulo>
+            <div className="mt-2 space-y-1.5">
+              {escolhidos.map((t) => linha(
+                t,
+                <button className="px-1 text-[13px] text-sec" onClick={() => arrumar(t.id, "adulto")}>Desfazer</button>,
+                null
+              ))}
+            </div>
+          </>
+        )}
+
+        <Rotulo className="mt-5">Juntar um trabalho</Rotulo>
+        <div className="mt-2 rounded-xl border p-3"
+             style={{ borderColor: aviso ? TIJOLO : "#E2E7EF" }}>
           <div className="flex flex-wrap gap-1.5">
             {ativas.map((d) => (
-              <button key={d.id} onClick={() => setNovo((n) => ({ ...n, disciplinaId: d.id }))}
+              <button key={d.id} onClick={() => { setNovo((n) => ({ ...n, disciplinaId: d.id })); setAviso(""); }}
                 className={"flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px] " +
                   (novo.disciplinaId === d.id ? "border-transparent text-white" : "border-contorno bg-sup text-texto")}
                 style={novo.disciplinaId === d.id ? { background: d.cor } : {}}>
                 <Ponto cor={novo.disciplinaId === d.id ? "#fff" : d.cor} /> {d.nome}
               </button>
             ))}
+            {cfg.criancaJuntaDisciplinas && !outra.aberta && (
+              <button onClick={() => setOutra({ aberta: true, nome: "" })}
+                className="rounded-full border border-contorno bg-sup px-2.5 py-1 text-[13px] text-sec">
+                + Outra
+              </button>
+            )}
           </div>
+          {outra.aberta && (
+            <div className="mt-2 flex gap-2">
+              <input className="flex-1 rounded-lg border border-contorno bg-sup px-3 py-2 text-[14px] text-texto placeholder:text-rot outline-none focus:border-magenta"
+                placeholder="nome da disciplina" value={outra.nome}
+                onChange={(e) => setOutra((o) => ({ ...o, nome: e.target.value }))}
+                onKeyDown={(e) => { if (e.key === "Enter") juntarDisciplina(); }} />
+              <Botao onClick={juntarDisciplina}>Pôr</Botao>
+            </div>
+          )}
           <div className="mt-2 flex gap-2">
             <input className="flex-1 rounded-lg border border-contorno bg-sup px-3 py-2 text-[14px] text-texto placeholder:text-rot outline-none focus:border-magenta"
               placeholder="o que é (opcional)" value={novo.texto}
@@ -535,19 +730,25 @@ function Sessao({ dados, data, atualizar, aoSair }) {
               onKeyDown={(e) => { if (e.key === "Enter") juntarTpc(); }} />
             <Botao onClick={juntarTpc}>Juntar</Botao>
           </div>
+          {aviso && <div className="mt-2 text-[12px] leading-relaxed text-laranja">{aviso}</div>}
         </div>
 
         {escolhidos.length > 2 && (
           <div className="mt-3 rounded-xl bg-laranja/10 px-3 py-2.5 text-[12px] leading-relaxed text-laranja">
-            Escolheste {escolhidos.length}. A app é para a parte difícil, não para a tarde toda —
-            com mais de dois, a sessão fica longa e deixa de se cumprir.
+            Há {escolhidos.length} com um adulto ao pé. A app é para a parte difícil, não para a tarde
+            toda — com mais de dois, a sessão fica longa e deixa de se cumprir.
           </div>
         )}
 
-        <Botao tom="forte" className={"mt-5 w-full " + (escolhidos.length ? "" : "opacity-40")}
-               disabled={!escolhidos.length} onClick={() => setPasso("mesa")}>
+        <Botao tom="forte" className={"mt-5 w-full " + (semAdulto ? "opacity-40" : "")}
+               onClick={() => { if (semAdulto) setAvisoContinuar(razao); else setPasso("mesa"); }}>
           Continuar
         </Botao>
+        {semAdulto && (
+          <div className={"mt-2 text-center text-[12px] leading-relaxed " + (avisoContinuar ? "text-laranja" : "text-rot")}>
+            {razao}
+          </div>
+        )}
       </Envelope>
     );
   }
@@ -587,12 +788,16 @@ function Sessao({ dados, data, atualizar, aoSair }) {
           Achas que acabas dentro do tempo?
         </div>
         <div className="mt-1 text-center text-[13px] text-sec">
-          {escolhidos.length === 1 ? "Um bloco" : `${escolhidos.length} blocos`} de {dados.config.bloco} minutos.
-          Acaba por volta das {paraHora(agoraMinutos() + total)}.
+          {cfg.esconderTempo
+            ? (escolhidos.length === 1 ? "Um bloco." : `${escolhidos.length} blocos.`)
+            : <>
+                {escolhidos.length === 1 ? "Um bloco" : `${escolhidos.length} blocos`} de {dados.config.bloco} minutos.
+                {" "}Acaba por volta das {paraHora(agoraMinutos() + total)}.
+              </>}
         </div>
         <div className="mt-6 flex gap-3">
           {[["acaba", "👍", "Acho que sim"], ["nao", "🤔", "Não sei"]].map(([v, e, t]) => (
-            <button key={v} onClick={() => { gravar({ previsao: v }); comecar(); }}
+            <button key={v} onClick={() => comecar(v)}
               className="flex flex-1 flex-col items-center gap-2 rounded-2xl border border-contorno bg-sup py-6 transicao active:bg-sup2">
               <span className="text-[38px] leading-none">{e}</span>
               <span className="text-[14px] text-texto">{t}</span>
@@ -626,8 +831,18 @@ function Sessao({ dados, data, atualizar, aoSair }) {
             <div className="text-[26px] font-semibold text-texto">{d ? d.nome : "Trabalho"}</div>
             {t && t.texto && <div className="mt-1 text-[15px] text-sec">{t.texto}</div>}
           </div>
-          {dados.config.mostrarBarra && (
+          {dados.config.mostrarBarra && !cfg.esconderTempo && (
             <div className="w-full max-w-[320px]"><Barra fracao={restam / (dados.config.bloco * 60)} cor={cor} /></div>
+          )}
+          {cfg.primeiraAcao && (
+            <button onClick={() => setPrimeiraFeita(true)}
+              className="w-full max-w-[320px] rounded-2xl border border-contorno bg-sup px-4 py-4 text-center transicao active:bg-sup2">
+              <div className="text-[11px] uppercase tracking-[0.18em] text-rot">Para começar</div>
+              <div className="mt-1 text-[16px] text-texto">{cfg.primeiraAcaoTexto || "Escrever a primeira linha"}</div>
+              <div className="mt-2 text-[13px]" style={{ color: primeiraFeita ? "#12A594" : TIJOLO }}>
+                {primeiraFeita ? "✓ Já fiz" : "Toca quando fizeres"}
+              </div>
+            </button>
           )}
         </div>
 
@@ -648,7 +863,9 @@ function Sessao({ dados, data, atualizar, aoSair }) {
       <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-fundo">
         <div className="px-6 pt-8 text-center">
           <Rotulo>Pausa</Rotulo>
-          <div className="mt-2 text-[34px] font-semibold text-texto">{mmss(restam)}</div>
+          {cfg.esconderTempo
+            ? <div className="mt-2 text-[17px] text-sec">Quando a pausa acabar, o bloco recomeça.</div>
+            : <div className="mt-2 text-[34px] font-semibold text-texto">{mmss(restam)}</div>}
         </div>
         <div className="mx-auto w-full max-w-[420px] px-6 py-6">
           <div className="rounded-2xl border border-contorno bg-sup p-4">
@@ -730,6 +947,9 @@ function Fim({ dados, data, atualizar, aoSair }) {
   const [cartaGrande, setCartaGrande] = useState(null);
   const [trocasGrande, setTrocasGrande] = useState(0);
   const tirou = useRef(false);
+  /* o que a criança marcou «quero mostrar»: fica no ecrã dela e só aqui —
+     não vai para o Resumo, porque o que ela escreve é dela */
+  const paraMostrar = (s.tpcs || []).filter((t) => t.modo === "sozinha" && t.quisMostrar);
 
   /* tira a carta do dia uma vez */
   useEffect(() => {
@@ -839,6 +1059,21 @@ function Fim({ dados, data, atualizar, aoSair }) {
               <Carta carta={cartaGrande} grande cor="#D9A008" podeTrocar={trocasGrande < 1}
                      aoTrocar={trocarGrande} />
             )}
+            {paraMostrar.length > 0 && (
+              <div className="mt-6 rounded-2xl border border-contorno bg-sup px-4 py-3">
+                <Rotulo>Quero mostrar</Rotulo>
+                <div className="mt-1.5 space-y-1">
+                  {paraMostrar.map((t) => {
+                    const dd = disciplinaPorId(dados, t.disciplinaId);
+                    return (
+                      <div key={t.id} className="text-[14px] text-texto">
+                        {dd ? dd.nome : "—"}{t.texto ? " · " + t.texto : ""}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             <Botao tom="forte" className="mt-7 w-full" onClick={aoSair}>Fechar</Botao>
           </>
         )}
@@ -874,7 +1109,9 @@ function VistaCrianca({ dados, data, aoComecar, aoAdultos }) {
             {feito ? "Já está feito hoje" : "Começar"}
           </div>
           {!feito && (
-            <div className="text-[13px] text-sec">Combinado para as {dados.config.horaCombinada}</div>
+            <div className="text-[13px] text-sec">
+              {horaDoDia(dados, data) ? `Combinado para as ${horaDoDia(dados, data)}` : "Hoje não há hora combinada"}
+            </div>
           )}
         </button>
       )}
@@ -947,26 +1184,44 @@ function gerarResumo(dados, hoje) {
     L.push("Ainda não há sessões registadas.");
   } else {
     const ateAoFim = dias.filter((d) => dados.sessoes[d].terminou).length;
-    L.push(`Foram feitas ${dias.length} sessões em ${abertas.length || dias.length} dias em que a app foi aberta.`);
+    const nDias = abertas.length || dias.length;
+    L.push(`${dias.length === 1 ? "Foi feita 1 sessão" : `Foram feitas ${dias.length} sessões`} em ${nDias} ${nDias === 1 ? "dia" : "dias"} em que a app foi aberta.`);
     L.push(`Chegaram ao fim ${ateAoFim} de ${dias.length}.`);
-    L.push(`Blocos de ${dados.config.bloco} minutos, com pausas de ${dados.config.pausa}.`);
+    /* cada sessão guarda os minutos que valiam quando arrancou */
+    const blocos = [...new Set(dias.map((d) => dados.sessoes[d].blocoMin || dados.config.bloco))].sort((a, b) => a - b);
+    const pausas = [...new Set(dias.map((d) => dados.sessoes[d].pausaMin || dados.config.pausa))].sort((a, b) => a - b);
+    const faixa = (l) => l.length === 1 ? `${l[0]}` : `entre ${l[0]} e ${l[l.length - 1]}`;
+    L.push(`Blocos de ${faixa(blocos)} minutos, com pausas de ${faixa(pausas)}.`);
   }
   L.push("");
 
   if (dias.length) {
-    const atrasos = dias.map((d) => {
-      const s = dados.sessoes[d];
-      const i = new Date(s.inicioEm);
-      return (i.getHours() * 60 + i.getMinutes()) - emMinutos(dados.config.horaCombinada);
-    });
+    /* só entram as sessões de dias com hora combinada */
+    const comHora = dias.filter((d) => horaDaSessao(dados, dados.sessoes[d], d));
     L.push("TEMPO ATÉ COMEÇAR");
-    L.push(`Hora combinada: ${dados.config.horaCombinada}.`);
-    const med = mediana(atrasos);
-    L.push(med <= 0
-      ? `Costuma começar à hora ou antes (mediana de ${Math.abs(med)} minutos antes).`
-      : `Mediana de ${med} minutos depois da hora combinada.`);
-    const aHoras = dias.filter((d) => comecouAHoras(dados, dados.sessoes[d])).length;
-    L.push(`Começou dentro dos quinze minutos combinados em ${aHoras} de ${dias.length} sessões.`);
+    if (!comHora.length) {
+      L.push("Nenhuma destas sessões foi num dia com hora combinada.");
+    } else {
+      const horas = [...new Set(comHora.map((d) => horaDaSessao(dados, dados.sessoes[d], d)))];
+      L.push(horas.length === 1
+        ? `Hora combinada: ${horas[0]}.`
+        : "Hora combinada: " + ORDEM_DIAS.filter((k) => (dados.config.horasPorDia || {})[k])
+            .map((k) => `${NOME_DIA[k]} ${dados.config.horasPorDia[k]}`).join(", ") + ".");
+      const atrasos = comHora.map((d) => {
+        const s = dados.sessoes[d];
+        const i = new Date(s.inicioEm);
+        return (i.getHours() * 60 + i.getMinutes()) - emMinutos(horaDaSessao(dados, s, d));
+      });
+      const med = mediana(atrasos);
+      L.push(med <= 0
+        ? `Costuma começar à hora ou antes (mediana de ${Math.abs(med)} minutos antes).`
+        : `Mediana de ${med} minutos depois da hora combinada.`);
+      const aHoras = comHora.filter((d) => comecouAHoras(dados, dados.sessoes[d], d)).length;
+      L.push(`Começou dentro dos quinze minutos combinados em ${aHoras} de ${comHora.length} sessões com hora combinada.`);
+      if (comHora.length < dias.length) {
+        L.push(`(${dias.length - comHora.length} sessões foram em dias sem hora combinada e não entram nesta conta.)`);
+      }
+    }
     L.push("");
 
     const naoAcabou = dias.filter((d) => dados.sessoes[d].acabouTudo === false);
@@ -979,15 +1234,46 @@ function gerarResumo(dados, hoje) {
       if (ditos.length) L.push("O que a criança disse: " + ditos.join(", ") + ".");
       const porDisc = {};
       naoAcabou.forEach((d) => {
-        (dados.sessoes[d].tpcs || []).filter((t) => t.comApp).forEach((t) => {
+        (dados.sessoes[d].tpcs || []).filter((t) => t.comApp || t.modo === "adulto").forEach((t) => {
           const x = disciplinaPorId(dados, t.disciplinaId);
           if (x) porDisc[x.nome] = (porDisc[x.nome] || 0) + 1;
         });
       });
       const ord = Object.entries(porDisc).sort((a, b) => b[1] - a[1]).slice(0, 3);
-      if (ord.length) L.push("Em que disciplinas: " + ord.map(([n, k]) => `${n} ${k}x`).join(", ") + ".");
+      if (ord.length) {
+        L.push("Disciplinas feitas com um adulto ao pé nessas sessões: " + ord.map(([n, k]) => `${n} ${k}x`).join(", ") + ".");
+        L.push("(Quando há mais de um bloco na sessão, não se sabe qual deles ficou por acabar.)");
+      }
     }
     L.push("");
+
+    /* Como a criança arrumou os trabalhos do dia. É um padrão do que ela escolheu,
+       não um veredicto: não diz se fez bem nem o que era capaz de fazer por si. */
+    const itens = [];
+    dias.forEach((d) => (dados.sessoes[d].tpcs || []).map(normalizarTpc).forEach((t) => {
+      if (t.modo) itens.push(t);
+    }));
+    if (itens.length) {
+      const porSi = itens.filter((t) => t.modo === "sozinha").length;
+      const comAdulto = itens.filter((t) => t.modo === "adulto").length;
+      L.push("COMO ARRUMOU OS TRABALHOS");
+      L.push(`Entre os ${itens.length} trabalhos que escreveu nestas sessões e arrumou numa das duas listas: ${porSi} para fazer por si, ${comAdulto} com um adulto ao pé.`);
+      const disc = {};
+      itens.forEach((t) => {
+        const x = disciplinaPorId(dados, t.disciplinaId);
+        if (!x) return;
+        const o = disc[x.nome] || (disc[x.nome] = { total: 0, adulto: 0 });
+        o.total += 1; if (t.modo === "adulto") o.adulto += 1;
+      });
+      const ordD = Object.entries(disc).filter(([, o]) => o.adulto > 0)
+        .sort((a, b) => b[1].adulto - a[1].adulto).slice(0, 3);
+      if (ordD.length) {
+        L.push("Onde pediu mais vezes um adulto ao pé: " +
+          ordD.map(([n, o]) => `${n} (${o.adulto} de ${o.total})`).join(", ") + ".");
+      }
+      L.push("(É o que a criança escolheu em cada dia. Não diz se fez bem, nem o que seria capaz de fazer por si.)");
+      L.push("");
+    }
 
     const comPrev = dias.filter((d) => dados.sessoes[d].previsao && dados.sessoes[d].acabouTudo !== null);
     if (comPrev.length) {
@@ -995,7 +1281,7 @@ function gerarResumo(dados, hoje) {
         const s = dados.sessoes[d];
         return (s.previsao === "acaba") === (s.acabouTudo === true);
       }).length;
-      L.push("O QUE ELA ACHAVA ANTES DE COMEÇAR");
+      L.push("O QUE A CRIANÇA ACHAVA ANTES DE COMEÇAR");
       L.push(`Em ${comPrev.length} sessões com resposta, o que achava bateu certo com o que aconteceu em ${acertou}.`);
       L.push("");
     }
@@ -1015,7 +1301,53 @@ function gerarResumo(dados, hoje) {
 /* --------------------------------------------------------------------------
    ÁREA DOS ADULTOS
    -------------------------------------------------------------------------- */
+/* Campo numérico que só valida ao sair: escrever «11» passa por «1» sem saltos. */
+function CampoNumero({ valor, min, max, aoConfirmar, className = "" }) {
+  const [txt, setTxt] = useState(String(valor));
+  useEffect(() => { setTxt(String(valor)); }, [valor]);
+  function confirmar() {
+    const n = minutosValidos(txt, valor, min, max);
+    setTxt(String(n));
+    if (n !== valor) aoConfirmar(n);
+  }
+  return (
+    <input type="text" inputMode="numeric" value={txt} className={className}
+      onChange={(e) => setTxt(e.target.value.replace(/\D/g, "").slice(0, 2))}
+      onBlur={confirmar}
+      onKeyDown={(e) => { if (e.key === "Enter") e.target.blur(); }} />
+  );
+}
+
+function Opcao({ ligada, aoAlternar, titulo, nota }) {
+  return (
+    <button onClick={aoAlternar}
+      className="flex w-full items-start gap-2.5 rounded-xl border border-contorno bg-sup px-3 py-3 text-left">
+      <span className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 text-[12px] text-white " +
+        (ligada ? "border-transparent" : "border-contorno")}
+        style={ligada ? { background: TIJOLO } : {}}>{ligada ? "✓" : ""}</span>
+      <span className="text-[13px] text-texto">
+        {titulo}
+        {nota && <span className="block text-[12px] text-rot">{nota}</span>}
+      </span>
+    </button>
+  );
+}
+
 function EditorBaralho({ dados, atualizar, grande }) {
+  const [nova, setNova] = useState({ f: "dois", t: "" });
+  const proprias = propriasDe(dados, grande);
+  function juntarCarta() {
+    const t = nova.t.trim();
+    if (!t) return;
+    atualizar((d) => {
+      d.cartasProprias = [...(d.cartasProprias || []), { id: "c" + novoId(), f: nova.f, grande: !!grande, t }];
+    });
+    setNova((n) => ({ ...n, t: "" }));
+  }
+  function removerCarta(id) {
+    atualizar((d) => { d.cartasProprias = (d.cartasProprias || []).filter((c) => c.id !== id); });
+  }
+
   const chave = grande ? "grande" : "pequeno";
   const base = grande ? BARALHO_GRANDE : BARALHO_PEQUENO;
   const fora = (dados.cartasDesligadas || {})[chave] || [];
@@ -1040,7 +1372,7 @@ function EditorBaralho({ dados, atualizar, grande }) {
         andar a trocar de carta à frente da criança.
       </div>
       {Object.keys(FAMILIAS).map((f) => {
-        const cartas = base.filter((c) => c.f === f);
+        const cartas = [...base, ...proprias].filter((c) => c.f === f);
         if (!cartas.length) return null;
         return (
           <div key={f} className="mt-4">
@@ -1054,7 +1386,12 @@ function EditorBaralho({ dados, atualizar, grande }) {
                     <span className={"mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 text-[10px] text-white " +
                       (desligada ? "border-contorno" : "border-transparent")}
                       style={desligada ? {} : { background: TIJOLO }}>{desligada ? "" : "✓"}</span>
-                    <span className={"text-[13px] leading-snug " + (desligada ? "text-rot line-through" : "text-texto")}>{c.t}</span>
+                    <span className={"min-w-0 flex-1 text-[13px] leading-snug " + (desligada ? "text-rot line-through" : "text-texto")}>{c.t}</span>
+                    {proprias.some((x) => x.id === c.id) && (
+                      <span role="button" aria-label="Apagar esta carta"
+                        className="shrink-0 px-1 text-[13px] text-magenta"
+                        onClick={(e) => { e.stopPropagation(); removerCarta(c.id); }}>×</span>
+                    )}
                   </button>
                 );
               })}
@@ -1062,6 +1399,29 @@ function EditorBaralho({ dados, atualizar, grande }) {
           </div>
         );
       })}
+
+      <div className="mt-5 rounded-xl border border-contorno p-3">
+        <Rotulo>Escrever uma carta</Rotulo>
+        <div className="mt-1.5 text-[12px] leading-relaxed text-rot">
+          Uma carta é sempre tempo com um adulto, nunca uma coisa — por exemplo, «Desenharmos juntos
+          uma página». Nenhuma dá à criança comando sobre um adulto ou sobre a rotina.
+        </div>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {Object.keys(FAMILIAS).map((f) => (
+            <button key={f} onClick={() => setNova((n) => ({ ...n, f }))}
+              className={"rounded-full border px-2.5 py-1 text-[12px] " +
+                (nova.f === f ? "border-transparent text-white" : "border-contorno bg-sup text-texto")}
+              style={nova.f === f ? { background: TIJOLO } : {}}>{FAMILIAS[f]}</button>
+          ))}
+        </div>
+        <div className="mt-2 flex gap-2">
+          <input className="flex-1 rounded-lg border border-contorno bg-sup px-3 py-2 text-[14px] text-texto placeholder:text-rot outline-none focus:border-magenta"
+            placeholder="a carta" value={nova.t}
+            onChange={(e) => setNova((n) => ({ ...n, t: e.target.value }))}
+            onKeyDown={(e) => { if (e.key === "Enter") juntarCarta(); }} />
+          <Botao onClick={juntarCarta}>Juntar</Botao>
+        </div>
+      </div>
 
       <div className="mt-5 rounded-xl border border-contorno p-3">
         <Rotulo>Desligadas por omissão</Rotulo>
@@ -1102,6 +1462,7 @@ function EditorBaralho({ dados, atualizar, grande }) {
 }
 
 function SeccaoDisciplinas({ dados, atualizar }) {
+  const cfg = dados.config;
   const [nova, setNova] = useState("");
   function juntar() {
     if (!nova.trim()) return;
@@ -1132,6 +1493,12 @@ function SeccaoDisciplinas({ dados, atualizar }) {
           onChange={(e) => setNova(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") juntar(); }} />
         <Botao tom="forte" onClick={juntar}>Juntar</Botao>
+      </div>
+      <div className="mt-3">
+        <Opcao ligada={!!cfg.criancaJuntaDisciplinas}
+               aoAlternar={() => atualizar((d) => { d.config = { ...d.config, criancaJuntaDisciplinas: !d.config.criancaJuntaDisciplinas }; })}
+               titulo="A criança pode juntar uma disciplina nova"
+               nota="Desligada por omissão. Aparece «+ Outra» ao escolher a disciplina de um trabalho; a nova entra nesta lista e pode ser apagada aqui." />
       </div>
     </div>
   );
@@ -1244,6 +1611,13 @@ function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair }) {
   const cfg = dados.config;
   const mudar = (c) => atualizar((d) => { d.config = { ...d.config, ...c }; });
   const sugestao = sugestaoBloco(dados, hoje);
+  /* Mudar a idade só mexe no bloco se este ainda for o de partida da idade
+     anterior: um bloco afinado pelos pais nunca é sobrescrito. */
+  const aoMudarIdade = (n) => {
+    const antiga = cfg.idade;
+    mudar({ idade: n, ...(cfg.bloco === blocoSugerido(antiga) ? { bloco: blocoSugerido(n) } : {}) });
+  };
+  const mudarHora = (k, v) => mudar({ horasPorDia: { ...(cfg.horasPorDia || {}), [k]: v } });
 
   return (
     <div className="px-4 py-4">
@@ -1260,7 +1634,8 @@ function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair }) {
           <SeccaoDisciplinas dados={dados} atualizar={atualizar} />
         </Seccao>
 
-        <Seccao titulo="O tempo" resumo={`blocos de ${cfg.bloco} min · começa às ${cfg.horaCombinada}`}
+        <Seccao titulo="O tempo"
+                resumo={`blocos de ${cfg.bloco} min · ${ORDEM_DIAS.filter((k) => (cfg.horasPorDia || {})[k]).length} dias com hora`}
                 aberta={aberta === "tempo"} aoAlternar={() => alternar("tempo")}>
           <div className="space-y-5">
             <div className="grid grid-cols-2 gap-3">
@@ -1268,20 +1643,33 @@ function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair }) {
                      onChange={(e) => mudar({ nome: e.target.value })} />
               <div>
                 <div className="mb-1 text-[12px] text-sec">Idade</div>
-                <input type="number" min="5" max="14" value={cfg.idade}
-                  onChange={(e) => {
-                    const i = Math.max(5, Math.min(14, Number(e.target.value) || 8));
-                    mudar({ idade: i, bloco: blocoSugerido(i) });
-                  }}
+                <CampoNumero valor={cfg.idade} min={5} max={14} aoConfirmar={aoMudarIdade}
                   className="w-full rounded-xl border border-contorno bg-sup px-3 py-2.5 text-[15px] text-texto outline-none focus:border-magenta" />
               </div>
             </div>
 
             <div>
-              <div className="mb-1 text-[12px] text-sec">Hora combinada para começar</div>
-              <input type="time" value={cfg.horaCombinada}
-                onChange={(e) => mudar({ horaCombinada: e.target.value })}
-                className="rounded-xl border border-contorno bg-sup px-3 py-2.5 text-[15px] text-texto outline-none focus:border-magenta" />
+              <Rotulo>Hora combinada, por dia</Rotulo>
+              <div className="mt-2 space-y-1.5">
+                {ORDEM_DIAS.map((k) => {
+                  const h = (cfg.horasPorDia || {})[k] || "";
+                  return (
+                    <div key={k} className="flex items-center gap-2">
+                      <span className="w-20 text-[13px] text-texto">{NOME_DIA[k]}</span>
+                      <input type="time" value={h} onChange={(e) => mudarHora(k, e.target.value)}
+                        className="rounded-xl border border-contorno bg-sup px-3 py-2 text-[15px] text-texto outline-none focus:border-magenta" />
+                      {h
+                        ? <button className="px-1 text-[12px] text-sec" onClick={() => mudarHora(k, "")}>sem hora</button>
+                        : <span className="text-[12px] text-rot">sem sessão prevista</span>}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-1.5 text-[11px] leading-relaxed text-rot">
+                A hora é do dia da semana, não da disciplina. Num dia sem hora não há sessão prevista,
+                mas a criança pode fazê-la na mesma. A estrela dourada é para quem começa dentro dos
+                quinze minutos da hora desse dia.
+              </div>
             </div>
 
             <div>
@@ -1294,11 +1682,21 @@ function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair }) {
                     style={cfg.bloco === m ? { background: TIJOLO } : {}}>{m}</button>
                 ))}
               </div>
+              <div className="mt-2 flex items-center gap-2 text-[12px] text-sec">
+                ou outro valor, de 5 a 40 minutos:
+                <CampoNumero valor={cfg.bloco} min={5} max={40} aoConfirmar={(n) => mudar({ bloco: n })}
+                  className="w-20 rounded-lg border border-contorno bg-sup px-3 py-2 text-[14px] text-texto outline-none focus:border-magenta" />
+              </div>
               <div className="mt-1.5 text-[11px] leading-relaxed text-rot">
                 Para {cfg.idade} anos, o ponto de partida é {blocoSugerido(cfg.idade)} minutos.
                 É uma orientação, não uma medida: o tempo depende muito mais da dificuldade da
                 tarefa e do estado da criança do que da idade. Afina-se com o que acontece nesta.
               </div>
+              {cfg.bloco !== blocoSugerido(cfg.idade) && (
+                <Botao tom="linha" className="mt-2 w-full" onClick={() => mudar({ bloco: blocoSugerido(cfg.idade) })}>
+                  Voltar ao ponto de partida ({blocoSugerido(cfg.idade)} min)
+                </Botao>
+              )}
             </div>
 
             {sugestao && (
@@ -1325,21 +1723,30 @@ function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair }) {
                     style={cfg.pausa === m ? { background: TIJOLO } : {}}>{m} min</button>
                 ))}
               </div>
+              <div className="mt-2 flex items-center gap-2 text-[12px] text-sec">
+                ou outro valor, de 1 a 20 minutos:
+                <CampoNumero valor={cfg.pausa} min={1} max={20} aoConfirmar={(n) => mudar({ pausa: n })}
+                  className="w-20 rounded-lg border border-contorno bg-sup px-3 py-2 text-[14px] text-texto outline-none focus:border-magenta" />
+              </div>
             </div>
 
-            <button onClick={() => mudar({ mostrarBarra: !cfg.mostrarBarra })}
-              className="flex w-full items-start gap-2.5 rounded-xl border border-contorno bg-sup px-3 py-3 text-left">
-              <span className={"mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 text-[12px] text-white " +
-                (cfg.mostrarBarra ? "border-transparent" : "border-contorno")}
-                style={cfg.mostrarBarra ? { background: TIJOLO } : {}}>{cfg.mostrarBarra ? "✓" : ""}</span>
-              <span className="text-[13px] text-texto">
-                Mostrar a barra que encolhe
-                <span className="block text-[12px] text-rot">
-                  Sem números, porque um cronómetro em dígitos é ansiogénico em quem já está ansioso.
-                  Se mesmo assim a barra puser pressão, desligue-se: ficam só os blocos.
-                </span>
-              </span>
-            </button>
+            <Opcao ligada={cfg.mostrarBarra} aoAlternar={() => mudar({ mostrarBarra: !cfg.mostrarBarra })}
+                   titulo="Mostrar a barra que encolhe"
+                   nota="Sem números, porque um cronómetro em dígitos é ansiogénico em quem já está ansioso. Se mesmo assim a barra puser pressão, desligue-se: ficam só os blocos." />
+
+            <Opcao ligada={cfg.esconderTempo} aoAlternar={() => mudar({ esconderTempo: !cfg.esconderTempo })}
+                   titulo="Esconder qualquer indicação de tempo à criança"
+                   nota="Desligada por omissão. Tira a barra, o contador da pausa e a hora prevista de fim. Para quem reage ao tempo visível: o bloco e a pausa acabam na mesma, mas sem nada a contar no ecrã." />
+
+            <div>
+              <Opcao ligada={cfg.primeiraAcao} aoAlternar={() => mudar({ primeiraAcao: !cfg.primeiraAcao })}
+                     titulo="Pedir uma primeira ação no início de cada bloco"
+                     nota="Desligada por omissão. Aparece um cartão com a ação combinada e a criança toca quando a fizer. Não tem efeito no carimbo, não é avaliada nem entra no Resumo: é só um sinal para arrancar." />
+              {cfg.primeiraAcao && (
+                <Campo className="mt-2" etiqueta="A ação combinada" value={cfg.primeiraAcaoTexto || ""}
+                       onChange={(e) => mudar({ primeiraAcaoTexto: e.target.value })} />
+              )}
+            </div>
           </div>
         </Seccao>
 

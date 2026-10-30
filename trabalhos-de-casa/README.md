@@ -1,7 +1,8 @@
 # Os trabalhos de casa sem guerra
 
 Ferramenta clínica de Ricardina Correia · Psicologia Pediátrica.
-Dos 6 aos 12 anos. Vive no telemóvel de um adulto; **quem toca é a criança**.
+Pensada para os 6 aos 12 anos (a idade aceita qualquer valor dos 5 aos 14). Vive no telemóvel de um
+adulto; **quem toca é a criança**.
 
 ---
 
@@ -37,9 +38,23 @@ promete um resultado que ela não garante: em lado nenhum se afirma que funciona
 
 ## O que a app faz
 
-**Não faz os trabalhos todos.** Escreve-se tudo o que há para hoje e escolhem-se **um ou dois** para
-fazer com a app — os difíceis, os que se adiam. O resto faz-se sem app, e não vale a pena fingir o
-contrário.
+**Não faz os trabalhos todos.** A criança escreve tudo o que há para hoje (disciplina e o que é) e
+toca em cada trabalho: **«faço por mim»** ou **«com um adulto ao pé»**. Só os difíceis — os que se
+adiam, **um ou dois** — fazem a sessão com a app: blocos, carimbo e carta. Os que a criança faz por si
+ficam escritos e nada mais: a app não os monitoriza, e a criança pode marcar um deles como
+**«quero mostrar»**, que só aparece no ecrã dela no fim. O resto faz-se sem app, e não vale a pena
+fingir o contrário.
+
+**Uma hora por dia da semana**, de segunda a domingo, definida pelos pais e ligada ao dia, não à
+disciplina. Um dia sem hora não tem sessão prevista (a criança pode fazê-la na mesma).
+
+**Opções para quem reage ao tempo visível**, todas desligadas por omissão: esconder qualquer
+indicação de tempo à criança (barra, contador da pausa e hora prevista de fim) e um **sinal de
+arranque** — uma primeira ação combinada, escrita pelos pais, que a criança confirma no início do
+bloco.
+
+**Cartas próprias**: os pais podem escrever cartas nas quatro famílias, nos dois baralhos, e ligá-las
+e desligá-las como as outras.
 
 **Preparar a mesa** — material, água, ecrãs noutra divisão, casa de banho. Antecedente, não
 decoração: leva um minuto e poupa vinte.
@@ -48,7 +63,9 @@ decoração: leva um minuto e poupa vinte.
 Não usa relógio, funciona a partir dos 5, e **não conta para nada**.
 
 **Blocos com barra que encolhe, sem números** — um cronómetro em dígitos é ansiogénico em quem já
-está ansioso, e a app pode ser usada por quem ainda não lê horas. A barra é desligável.
+está ansioso, e a app pode ser usada por quem ainda não lê horas. A barra é desligável. A duração do
+bloco e da pausa é dos pais: há os valores habituais e qualquer outro dentro de um intervalo (5 a 40
+e 1 a 20 minutos).
 
 **Pausa com regras no próprio ecrã** — o que se pode e o que não se pode fazer.
 
@@ -110,6 +127,26 @@ por isso — *dás uma ordem a um adulto* e *escolhes a ordem antes de deitar*. 
 hierarquia que os trabalhos de casa já deixam confusa; a segunda desfazia o que a Rotina da manhã e
 da noite instala.
 
+**O sinal de arranque não avalia nada.** A ideia de pedir à criança que esteja ativa no bloco choca
+com a decisão de não julgar o esforço. A solução é uma ação combinada **no início**, que a criança
+confirma sozinha («escrevi a primeira linha»): é um sinal para arrancar, não um controlo. Não
+afeta o carimbo, não aparece no Resumo — um autorrelato que entrasse nas contagens tornava-se uma
+medida de esforço por outra via — e é opcional.
+
+**Arrumar os trabalhos é escolha da criança e não tem consequência.** «Faço por mim» e «com um adulto
+ao pé» são duas listas, não um veredicto sobre o que ela é capaz de fazer. Só a segunda tem sessão e
+carimbo. O Resumo mostra a distribuição como padrão, com denominador, e diz por escrito que não é
+uma medida de capacidade.
+
+**Mudar uma hora, um bloco ou uma pausa não reescreve o passado.** Cada sessão guarda a hora combinada,
+o bloco e a pausa que valiam quando arrancou; o Resumo lê-os dali.
+
+**O tempo até começar conta desde o primeiro arranque do dia.** Sair a meio e voltar mais tarde não
+o empurra para a frente.
+
+**Mudar a idade não sobrescreve um bloco que os pais afinaram.** O ponto de partida só substitui o
+bloco se este ainda for o de partida da idade anterior; caso contrário é oferecido, nunca imposto.
+
 **Convivência com o Pontos em Família:** os trabalhos pagam-se aqui, **ou** entram como meta lá,
 nunca as duas coisas. Caso contrário a mesma tarde é paga duas vezes.
 
@@ -126,6 +163,10 @@ começar — nunca quanto se avançou nem com que qualidade.
 **As contagens levam denominador explícito e nunca percentagem**, e o Resumo diz por escrito que
 medem utilização da app, não a capacidade da criança.
 
+**O Resumo não toma partido entre quem cuida.** Descreve padrões (tempo até começar, onde para, como a
+criança arrumou os trabalhos), nunca causas nem culpas: serve a consulta e não pode ser usado como
+prova a favor de nenhum dos adultos.
+
 **Um sinal que a app não pode dar e a psicóloga pode:** uma criança que sistematicamente não acaba
 dentro do tempo pode estar com dificuldade de aprendizagem, e não com falta de vontade. A app nunca
 o diz. Mostra o padrão — em que disciplina, o que a criança respondeu — e a leitura é clínica.
@@ -141,6 +182,11 @@ o tempo posto pelo adulto e a rotação por bloco — mais fraco, mas não depen
 
 **Volume de trabalhos genuinamente excessivo.** Nenhuma app resolve noventa minutos de TPC no 3.º
 ano. A ferramenta torna isso visível, o que é útil, mas não o resolve.
+
+**Sem trabalho «com um adulto ao pé», não há sessão e não há carimbo.** É coerente com o desenho — a
+app é para a parte que se adia —, mas num dia em que tudo corre bem não há registo.
+
+**Sair a meio da sessão não dá carimbo:** o carimbo é atribuído quando acaba o último bloco.
 
 **Se a app for fechada a meio de um bloco, o bloco recomeça.** O relógio vive no ecrã e não é
 retomado. Não se perde o registo da sessão, mas perde-se o tempo daquele bloco.
@@ -162,7 +208,7 @@ trabalhos-de-casa/
 ├── fonte.jsx                               código legível
 ├── icone.png / icone.svg                   o desenho à mão, tijolo #B33A3A
 ├── icone.py / traco-casa.txt               o que monta o ícone, e o traço vetorizado
-├── desenho-julia.png                       o traço dela limpo, em bruto — a fonte
+├── desenho-original.png                    o traço original limpo, em bruto — a fonte
 ├── README.md
 ├── CHANGELOG.md
 └── Trabalhos-de-casa-para-os-pais.docx     ficha de acompanhamento
@@ -172,7 +218,7 @@ Construída com a skill `ferramentas-clinicas`.
 
 ## O ícone
 
-**É o desenho à mão da Júlia**, vetorizado — não uma reconstrução. Uma casa com um coração no
+**É um desenho à mão**, vetorizado — não uma reconstrução. Uma casa com um coração no
 telhado e um livro aberto lá dentro, com o «a/b/c/d» por cima. Substituiu a ampulheta da versão
 1.0, e **substitui-a também dentro da app**, no arranque e no botão de começar: uma criança de 6
 anos reconhece pelo desenho que carregou na coisa certa.
