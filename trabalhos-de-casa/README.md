@@ -38,9 +38,10 @@ promete um resultado que ela não garante: em lado nenhum se afirma que funciona
 
 ## O que a app faz
 
-**Não faz os trabalhos todos.** A criança escreve tudo o que há para hoje (disciplina e o que é) e
-toca em cada trabalho: **«faço por mim»** ou **«com um adulto ao pé»**. Só os difíceis — os que se
-adiam, **um ou dois** — fazem a sessão com a app: blocos, carimbo e carta. Os que a criança faz por si
+**Não faz os trabalhos todos.** A criança escolhe a disciplina, escreve o que é (uma cópia, a ficha da
+página 12… — pode haver várias coisas na mesma disciplina) e, numa **tabela** no fundo do ecrã, marca
+quem faz cada uma: **«faço por mim»** ou **«com adulto ao pé»**. Só os difíceis — os que se
+adiam — fazem a sessão com a app: blocos, carimbo e carta. Cada um pode dividir-se em **1 a 3 partes**, e cada parte é um bloco. Os que a criança faz por si
 ficam escritos e nada mais: a app não os monitoriza, e a criança pode marcar um deles como
 **«quero mostrar»**, que só aparece no ecrã dela no fim. O resto faz-se sem app, e não vale a pena
 fingir o contrário.
@@ -69,10 +70,28 @@ e 1 a 20 minutos).
 
 **Pausa com regras no próprio ecrã** — o que se pode e o que não se pode fazer.
 
-**O fim** — acaba o tempo, acaba o bloco, mesmo por acabar. Depois: *acabaste tudo?* e, se não,
-*porquê?*, com três respostas.
+**O fim do bloco** — acaba o tempo, acaba o bloco, mesmo por acabar. E ganha-se logo um **carimbo**.
+Só depois, e de forma opcional, a criança diz como correu: **«acabei esta parte»** ou **«preciso de
+mais tempo»** (e, se quiser, porquê, com três respostas). As duas respostas estão bem.
 
-**Um carimbo por sessão**, e a carta-surpresa do prémio do dia.
+**Dois cartões.** O **cartão do dia** tem um lugar por bloco planeado. O **cartão grande** conta **um
+carimbo por dia em que o prémio abriu**, não um por bloco.
+
+**Dois níveis.** No **nível 1** (o de partida, e o mais importante) o prémio do dia abre com um
+**mínimo de blocos começados e fechados**, em relação ao que há nesse dia: por omissão, metade dos
+previstos (no mínimo 1), ou um número fixo definido pelos pais. Depois do mínimo a criança pode parar
+(«já chega por hoje») ou continuar. No **nível 2** o prémio abre quando se fazem **todos os blocos
+planeados**. O nível 2 está fechado até a criança ver o ecrã **«Como funciona»** e são os pais que o
+ligam; a app sugere-o depois de 5 sessões com prémio no nível 1, mas nunca muda sozinha.
+
+**«Como funciona»** — o momento de treino, para a criança, antes da primeira sessão e sempre
+acessível: o que vai fazer, partes e blocos, como se trabalha num bloco (material à frente, caneta na
+mão, só aquela parte, pedir ajuda), um treino de um minuto sem tempo e sem avaliação, o carimbo e o
+prémio. Os adultos têm o seu próprio «Como funciona» no primeiro ecrã e na área dos adultos.
+
+**A criança sabe sempre quando o prémio chega:** antes de começar, o ecrã diz quantos blocos são
+precisos. O prémio **chega fechado** e abre ao toque com uma festa; a carta e a festa mudam todos os
+dias, e as cartas dos últimos dias não se repetem.
 
 ---
 
@@ -147,6 +166,23 @@ o empurra para a frente.
 **Mudar a idade não sobrescreve um bloco que os pais afinaram.** O ponto de partida só substitui o
 bloco se este ainda for o de partida da idade anterior; caso contrário é oferecido, nunca imposto.
 
+**O carimbo é do bloco; o cartão grande conta o dia.** Se o cartão grande contasse um carimbo por
+bloco, compensaria dividir cada trabalho em três partes. Por isso conta um por dia em que o prémio
+abriu.
+
+**«Cumprir o previsto» (nível 2) é fazer os blocos que a criança planeou, nunca acabar o trabalho.**
+Prender o prémio a «acabei» voltaria a pô-lo na dificuldade e no volume do trabalho, que a criança não
+controla, e inverteria a decisão central. O que ela diz sobre acabar ou precisar de mais tempo vai
+para o Resumo, sem consequência.
+
+**O nível 2 muda por decisão dos pais, nunca sozinho.** Uma regra automática mediria o uso da app e
+apresentá-lo-ia como se fosse uma medida da criança. A sugestão que a app dá só conta sessões com
+prémio, diz-se como sugestão, e pode-se voltar ao nível 1 em qualquer dia. O nível e o mínimo ficam
+guardados em cada sessão: mudá-los depois não reescreve o passado.
+
+**A app ensina a «estar a trabalhar num bloco» e não o mede.** Descreve-se em comportamentos (material,
+caneta, só aquela parte, pedir ajuda) e a criança não é avaliada por o fazer. Quem vê é o adulto ao pé.
+
 **Convivência com o Pontos em Família:** os trabalhos pagam-se aqui, **ou** entram como meta lá,
 nunca as duas coisas. Caso contrário a mesma tarde é paga duas vezes.
 
@@ -186,7 +222,9 @@ ano. A ferramenta torna isso visível, o que é útil, mas não o resolve.
 **Sem trabalho «com um adulto ao pé», não há sessão e não há carimbo.** É coerente com o desenho — a
 app é para a parte que se adia —, mas num dia em que tudo corre bem não há registo.
 
-**Sair a meio da sessão não dá carimbo:** o carimbo é atribuído quando acaba o último bloco.
+**Sair a meio da sessão:** os blocos já fechados ficam com o seu carimbo e, ao voltar, retoma-se no
+bloco seguinte. Mas o prémio só abre no fim da sessão: se a criança sair depois de atingir o mínimo
+do nível 1, vê o «já chega por hoje» ao fechar o bloco seguinte.
 
 **Se a app for fechada a meio de um bloco, o bloco recomeça.** O relógio vive no ecrã e não é
 retomado. Não se perde o registo da sessão, mas perde-se o tempo daquele bloco.

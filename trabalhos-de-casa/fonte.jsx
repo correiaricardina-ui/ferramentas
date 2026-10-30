@@ -1,5 +1,5 @@
 /* ===========================================================================
-   OS TRABALHOS DE CASA SEM GUERRA — versão 1.2
+   OS TRABALHOS DE CASA SEM GUERRA — versão 1.3
    Ricardina Correia · Psicologia Pediátrica
 
    Pensada para os 6 aos 12 anos (a idade aceita dos 5 aos 14). Vive no telemóvel
@@ -16,7 +16,7 @@
 
 const { useState, useEffect, useRef, useMemo } = React;
 
-const VERSAO = "1.2";
+const VERSAO = "1.3";
 const CHAVE = "trabalhos-de-casa:v1";
 
 /* --------------------------------------------------------------------------
@@ -170,15 +170,24 @@ function baralhoDe(dados, grande) {
   return [...base, ...extra, ...propriasDe(dados, grande)].filter((c) => !fora.includes(c.id));
 }
 
-/* Não repete uma carta enquanto não tiver passado por todas as outras. */
+/* Não repete uma carta enquanto não tiver passado por todas as outras, e nunca
+   repete as dos últimos dias (nem logo a seguir ao baralho recomeçar): o prémio
+   tem de ser sempre uma surpresa. `evitar` é um id ou uma lista de ids. */
 function tirarCarta(dados, grande, evitar) {
   const baralho = baralhoDe(dados, grande);
   if (!baralho.length) return null;
+  const ev = Array.isArray(evitar) ? evitar : [evitar];
   const usadas = (dados.baralho || {})[grande ? "grandeUsadas" : "pequenoUsadas"] || [];
-  let livres = baralho.filter((c) => !usadas.includes(c.id) && c.id !== evitar);
-  if (!livres.length) livres = baralho.filter((c) => c.id !== evitar);
+  let livres = baralho.filter((c) => !usadas.includes(c.id) && !ev.includes(c.id));
+  if (!livres.length) livres = baralho.filter((c) => !ev.includes(c.id));
   if (!livres.length) livres = baralho;
   return livres[Math.floor(Math.random() * livres.length)];
+}
+
+/* as cartas do dia que saíram nas últimas sessões */
+function cartasRecentes(dados, data, quantas = 4) {
+  return Object.keys(dados.sessoes || {}).filter((k) => k !== data).sort().slice(-quantas)
+    .map((k) => dados.sessoes[k].carta && dados.sessoes[k].carta.id).filter(Boolean);
 }
 
 /* --------------------------------------------------------------------------
@@ -291,6 +300,13 @@ function estadoInicial() {
       /* se a criança pode juntar uma disciplina que não está na lista */
       criancaJuntaDisciplinas: false,
       carimbosPorCartao: 8, arranqueVisto: false,
+      /* Nível 1: o prémio abre com um mínimo de blocos começados e fechados.
+         Nível 2: abre quando se fazem todos os blocos planeados. Quem muda de nível
+         são os pais, depois de a criança ver «Como funciona». */
+      nivel: 1,
+      /* 0 = automático: metade dos blocos previstos, no mínimo 1 */
+      minimoBlocos: 0,
+      comoFuncionaVisto: false,
     },
     disciplinas: DISCIPLINAS_DE_PARTIDA.map((nome, i) => ({ id: novoId(), nome, cor: CORES[i % CORES.length] })),
     cartasDesligadas: { pequeno: [], grande: [] },
@@ -310,13 +326,45 @@ function estadoInicial() {
    guardadas antes da 1.2 já têm. */
 function normalizarTpc(t) {
   const modo = t.modo || (t.comApp ? "adulto" : undefined);
-  return { ...t, modo, comApp: modo === "adulto" };
+  /* um trabalho com adulto pode dividir-se em 1 a 3 partes; cada parte é um bloco */
+  const partes = Math.max(1, Math.min(3, Number(t.partes) || 1));
+  return { ...t, modo, comApp: modo === "adulto", partes };
 }
+
+/* Os blocos do dia: um por parte de cada trabalho «com adulto ao pé». */
+function blocosDe(tpcs) {
+  const l = [];
+  tpcs.filter((t) => t.modo === "adulto").forEach((t) => {
+    const n = t.partes || 1;
+    for (let p = 1; p <= n; p++) {
+      l.push({ chave: t.id + "#" + p, tpcId: t.id, disciplinaId: t.disciplinaId,
+               texto: t.texto, parte: p, de: n });
+    }
+  });
+  return l;
+}
+
+/* O mínimo de blocos para o prémio do nível 1: o que os pais fixaram, ou metade
+   dos previstos (no mínimo 1). Nunca mais do que os previstos. */
+function minimoDe(cfg, planeados) {
+  if (!planeados) return 0;
+  const fixo = Number(cfg.minimoBlocos) || 0;
+  return fixo ? Math.min(fixo, planeados) : Math.max(1, Math.ceil(planeados / 2));
+}
+/* Quantos blocos fecham o prémio numa sessão (o nível e o mínimo ficam guardados
+   nela quando arranca: mudar o nível depois não reescreve o passado). */
+function alvoDaSessao(s) {
+  return s.nivel === 2 ? (s.planeados || 0) : (s.minimo || 0);
+}
+const SESSOES_PARA_SUGERIR_NIVEL_2 = 5;
 
 function sessaoVazia() {
   return { tpcs: [], comApp: [], abertaEm: null, inicioEm: null, previsao: null,
            blocoAtual: 0, blocos: 0, terminou: false, acabouTudo: null,
-           porque: null, carta: null, trocas: 0 };
+           porque: null, carta: null, trocas: 0,
+           /* um registo por bloco fechado: { chave, tpcId, disciplinaId, parte, de,
+              resposta: "acabei" | "mais" | null, porque } */
+           feitos: [], planeados: 0, nivel: 1, minimo: 0 };
 }
 
 async function lerArquivo() {
@@ -420,13 +468,86 @@ function Seccao({ titulo, resumo, aberta, aoAlternar, children }) {
 }
 
 /* --------------------------------------------------------------------------
-   O CARTÃO DE CARIMBOS
-   Um carimbo por sessão cumprida — começar e parar, NUNCA por acabar. Uma
-   criança que não acabou porque o exercício era difícil ganha o carimbo na
-   mesma; o que se está a instalar é começar e ter fim, não terminar.
-   Nunca recua.
+   MOVIMENTO
+   Animações só para quem não pediu menos movimento: com prefers-reduced-motion,
+   nada se mexe e a confetti nem aparece. O CSS da app não é recompilado, por isso
+   estas regras vão aqui, no próprio ficheiro.
    -------------------------------------------------------------------------- */
-function CartaoCarimbos({ carimbos, total, dados, className = "" }) {
+const ESTILO = `
+.confete { display: none; position: absolute; top: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pop { animation: pop 0.6s cubic-bezier(.2,1.6,.4,1) both; }
+  .tremer { animation: tremer 1.4s ease-in-out infinite; }
+  .abrir { animation: abrir 0.7s cubic-bezier(.2,1.4,.4,1) both; }
+  .confete { display: block; animation-name: cair; animation-timing-function: ease-in; animation-fill-mode: both; }
+  @keyframes pop { 0% { transform: scale(0.2); opacity: 0; } 70% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes tremer { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-6deg); } 40% { transform: rotate(6deg); }
+                      60% { transform: rotate(-4deg); } 80% { transform: rotate(3deg); } }
+  @keyframes abrir { 0% { transform: scale(0.4) rotate(-6deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+  @keyframes cair { 0% { transform: translateY(-30px) rotate(0); opacity: 0; } 10% { opacity: 1; }
+                    100% { transform: translateY(380px) rotate(540deg); opacity: 0; } }
+}
+`;
+
+/* Três conjuntos de chuva, para que a revelação não seja sempre igual. */
+const CHUVAS = [["🎉", "✨", "🎊"], ["⭐", "🌟", "💫"], ["🎈", "🎁", "🌈"]];
+
+function Confete({ simbolos }) {
+  const [pecas] = useState(() => Array.from({ length: 30 }, (_, i) => ({
+    esq: Math.random() * 96, atraso: Math.random() * 0.8, dur: 1.8 + Math.random() * 1.6,
+    s: simbolos[i % simbolos.length], tam: 16 + Math.round(Math.random() * 14),
+  })));
+  return (
+    <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 0, overflow: "visible" }}>
+      {pecas.map((p, i) => (
+        <span key={i} className="confete"
+              style={{ left: p.esq + "%", fontSize: p.tam, animationDelay: p.atraso + "s", animationDuration: p.dur + "s" }}>
+          {p.s}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* O prémio chega fechado: a criança toca e ele abre, com chuva de festa. Se o
+   prémio já foi aberto antes (reabrir o fim do dia), aparece logo aberto. */
+function Revelacao({ rotulo, cor, simbolos, jaAberta, aoAbrir, children }) {
+  const [veioAberta] = useState(!!jaAberta);   // fixo: o prop muda quando se guarda
+  const [aberta, setAberta] = useState(!!jaAberta);
+  if (aberta) {
+    return (
+      <div className="relative">
+        {!veioAberta && <Confete simbolos={simbolos} />}
+        <div className={veioAberta ? "" : "abrir"}>{children}</div>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-6 w-full text-center">
+      <Rotulo className="text-center">{rotulo}</Rotulo>
+      <button onClick={() => { setAberta(true); if (aoAbrir) aoAbrir(); }}
+        className="mt-3 w-full rounded-3xl border-2 px-5 py-8 transicao active:scale-[0.98]"
+        style={{ borderColor: cor, background: cor + "12" }}>
+        <div className="tremer inline-block leading-none" style={{ fontSize: 64 }}>🎁</div>
+        <div className="mt-3 text-[19px] font-semibold text-texto">Toca para abrir</div>
+        <div className="mt-1 text-[13px] text-sec">O que ganhaste hoje está aqui dentro.</div>
+      </button>
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------------------
+   O CARTÃO DE CARIMBOS
+   Um carimbo por BLOCO, ganho no fim do bloco — começar e parar, NUNCA por
+   acabar. Uma criança que não acabou porque o exercício era difícil ganha o
+   carimbo na mesma; o que se está a instalar é começar e ter fim, não terminar.
+   Nunca recua.
+
+   Há dois cartões: o do dia, com um lugar por bloco planeado, e o grande, que
+   conta UM carimbo por dia em que o prémio abriu. Se o grande contasse um por
+   bloco, compensava dividir tudo em partes pequenas.
+   -------------------------------------------------------------------------- */
+function CartaoCarimbos({ carimbos, total, dados, className = "", animarUltimo = false }) {
   const colunas = total <= 8 ? 4 : total <= 12 ? 4 : 5;
   return (
     <div className={"grid gap-2 " + className} style={{ gridTemplateColumns: `repeat(${colunas}, minmax(0,1fr))` }}>
@@ -437,7 +558,8 @@ function CartaoCarimbos({ carimbos, total, dados, className = "" }) {
         }
         const d = disciplinaPorId(dados, c.disciplinaId);
         return (
-          <div key={i} className="relative flex aspect-square items-center justify-center rounded-full"
+          <div key={i} className={"relative flex aspect-square items-center justify-center rounded-full" +
+                                  (animarUltimo && i === carimbos.length - 1 ? " pop" : "")}
                style={{ background: (d ? d.cor : TIJOLO) + "22", border: `2px solid ${d ? d.cor : TIJOLO}` }}>
             <span className="text-[15px] font-bold" style={{ color: d ? d.cor : TIJOLO }}>✓</span>
             {c.aHoras && (
@@ -494,6 +616,9 @@ function Sessao({ dados, data, atualizar, aoSair }) {
   const escolhidos = tpcs.filter((t) => t.modo === "adulto");
   const porMim = tpcs.filter((t) => t.modo === "sozinha");
   const porArrumar = tpcs.filter((t) => !t.modo);
+  /* um bloco por parte de cada trabalho com adulto */
+  const lista = blocosDe(tpcs);
+  const feitos = s.feitos || [];
 
   function gravar(campos) {
     atualizar((d) => {
@@ -516,9 +641,8 @@ function Sessao({ dados, data, atualizar, aoSair }) {
       if (r <= 0) {
         clearInterval(t);
         if (passo === "bloco") {
-          const ultimo = bloco + 1 >= escolhidos.length;
-          if (ultimo) { terminar(); }
-          else { setPasso("pausa"); arrancarRelogio(dados.config.pausa); }
+          /* o bloco acabou: o carimbo ganha-se já, antes de qualquer pergunta */
+          fecharBloco();
         } else {
           setBloco((b) => b + 1);
           setPrimeiraFeita(false);
@@ -527,7 +651,37 @@ function Sessao({ dados, data, atualizar, aoSair }) {
       }
     }, 1000);
     return () => clearInterval(t);
-  }, [passo, bloco, escolhidos.length]);
+  }, [passo, bloco, lista.length]);
+
+  /* Fecha o bloco: regista-o (começou e parou) e mostra o carimbo. */
+  function fecharBloco() {
+    const b = lista[bloco];
+    if (b) {
+      atualizar((d) => {
+        const ses = sessaoDe(d, data);
+        const ja = ses.feitos || [];
+        if (ja.some((x) => x.chave === b.chave)) return;
+        d.sessoes = { ...d.sessoes, [data]: { ...ses, blocoAtual: bloco + 1,
+          feitos: [...ja, { chave: b.chave, tpcId: b.tpcId, disciplinaId: b.disciplinaId,
+                            parte: b.parte, de: b.de, resposta: null, porque: null }] } };
+      });
+    }
+    setPasso("carimbo");
+  }
+  /* o que a criança diz sobre o bloco que fechou; não muda nada no carimbo */
+  function responderBloco(campos) {
+    atualizar((d) => {
+      const ses = sessaoDe(d, data);
+      const l = [...(ses.feitos || [])];
+      if (!l.length) return;
+      l[l.length - 1] = { ...l[l.length - 1], ...campos };
+      d.sessoes = { ...d.sessoes, [data]: { ...ses, feitos: l } };
+    });
+  }
+  function seguir() {
+    if (bloco + 1 >= lista.length) terminar();
+    else { setPasso("pausa"); arrancarRelogio(cfg.pausa); }
+  }
 
   function arrancarRelogio(minutos) {
     fim.current = Date.now() + minutos * 60000;
@@ -542,10 +696,15 @@ function Sessao({ dados, data, atualizar, aoSair }) {
       setAviso("Falta escolher a disciplina — toca numa das de cima, e depois em Juntar.");
       return;
     }
+    if (!novo.texto.trim()) {
+      setAviso("Falta escrever o que é — por exemplo, uma cópia ou a ficha da página 12.");
+      return;
+    }
     setAviso("");
     guardarLista([...tpcs, normalizarTpc({ id: novoId(), disciplinaId: novo.disciplinaId,
                                            texto: novo.texto.trim() })]);
-    setNovo({ disciplinaId: "", texto: "" });
+    /* a disciplina fica escolhida: pode haver várias coisas na mesma */
+    setNovo((n) => ({ ...n, texto: "" }));
   }
   function juntarDisciplina() {
     const nome = outra.nome.trim();
@@ -570,6 +729,9 @@ function Sessao({ dados, data, atualizar, aoSair }) {
     }));
     setAvisoContinuar("");
   }
+  function mudarPartes(id, n) {
+    guardarLista(tpcs.map((t) => t.id === id ? { ...t, partes: n } : t));
+  }
   function alternarMostrar(id) {
     guardarLista(tpcs.map((t) => t.id === id ? { ...t, quisMostrar: !t.quisMostrar } : t));
   }
@@ -577,23 +739,40 @@ function Sessao({ dados, data, atualizar, aoSair }) {
 
   function comecar(previsao) {
     const agora = Date.now();
+    const planeados = lista.length;
+    /* se saiu a meio e voltou, os blocos já fechados contam e retoma-se no seguinte */
+    const jaFeitos = (s.feitos || []).filter((x) => lista.some((b) => b.chave === x.chave));
     /* o tempo até começar conta desde o PRIMEIRO arranque do dia: sair a meio e
        voltar mais tarde não o empurra para a frente */
     gravar({ tpcs, comApp: escolhidos.map((t) => t.id), previsao,
              inicioEm: s.inicioEm || agora,
              ...(s.inicioEm ? {} : { horaCombinada: horaDoDia(dados, data) }),
              blocoMin: cfg.bloco, pausaMin: cfg.pausa,
-             blocos: escolhidos.length, blocoAtual: 0 });
-    setBloco(0); setPrimeiraFeita(false); setPasso("bloco"); arrancarRelogio(cfg.bloco);
+             /* o nível e o mínimo ficam na sessão: mudá-los depois não reescreve o passado */
+             nivel: cfg.nivel === 2 ? 2 : 1, minimo: minimoDe(cfg, planeados), planeados,
+             feitos: jaFeitos, blocos: planeados, blocoAtual: jaFeitos.length });
+    const primeiro = lista.findIndex((b) => !jaFeitos.some((x) => x.chave === b.chave));
+    if (primeiro === -1) { terminar(); return; }
+    setBloco(primeiro); setPrimeiraFeita(false); setPasso("bloco"); arrancarRelogio(cfg.bloco);
   }
 
   function terminar() {
     setPasso("fim");
     atualizar((d) => {
-      const ses = { ...sessaoDe(d, data), terminou: true };
+      const base = sessaoDe(d, data);
+      const f = base.feitos || [];
+      /* o prémio abre se se chegou ao alvo do nível (mínimo, ou todos os blocos) */
+      const alvo = alvoDaSessao(base);
+      const ganhou = alvo > 0 && f.length >= alvo;
+      /* a derivação mantém o Resumo antigo útil: «acabou tudo» = disse «acabei» em todos */
+      const respondidos = f.length > 0 && f.every((x) => x.resposta);
+      const algumMais = f.find((x) => x.resposta === "mais");
+      const ses = { ...base, terminou: true, premio: ganhou,
+        acabouTudo: respondidos ? !algumMais : base.acabouTudo,
+        porque: (algumMais && algumMais.porque) || base.porque };
       d.sessoes = { ...d.sessoes, [data]: ses };
-      /* o carimbo é atribuído aqui: cumpriu-se o combinado com o tempo */
-      if (!(d.cartao || []).some((c) => c.data === data)) {
+      /* UM carimbo por dia com prémio vai para o cartão grande */
+      if (ganhou && !(d.cartao || []).some((c) => c.data === data)) {
         const disciplinaId = ((ses.tpcs || []).find((t) => t.comApp || t.modo === "adulto") || {}).disciplinaId || null;
         d.cartao = [...(d.cartao || []), { data, disciplinaId, aHoras: comecouAHoras(d, ses, data) }];
       }
@@ -611,91 +790,24 @@ function Sessao({ dados, data, atualizar, aoSair }) {
     }
     const semAdulto = !escolhidos.length;
     const razao = tpcs.length
-      ? "Para continuar, toca em «Com um adulto ao pé» num dos trabalhos — é com esses que se fazem os blocos."
+      ? "Para continuar, marca «Com adulto ao pé» em pelo menos uma coisa da tabela — é com essas que se fazem os blocos."
       : "Para continuar, escreve primeiro o que há para hoje.";
-
-    const linha = (t, cabecalho, acoes) => {
-      const d = disciplinaPorId(dados, t.disciplinaId);
-      return (
-        <div key={t.id} className="rounded-xl border border-contorno bg-sup px-3 py-2.5">
-          <div className="flex items-center gap-2.5">
-            <Ponto cor={d ? d.cor : "#9FB6D0"} />
-            <span className="min-w-0 flex-1">
-              <span className="text-[14px] font-medium text-texto">{d ? d.nome : "—"}</span>
-              {t.texto && <span className="block truncate text-[13px] text-sec">{t.texto}</span>}
-            </span>
-            {cabecalho}
-          </div>
-          {acoes}
-        </div>
-      );
-    };
+    const discSel = disciplinaPorId(dados, novo.disciplinaId);
 
     return (
       <Envelope aoSair={aoSair} titulo="Trabalhos de hoje">
         <div className="text-[14px] leading-relaxed text-sec">
-          Escreve tudo o que há para hoje. Depois toca em cada trabalho:{" "}
-          <span className="font-semibold text-texto">faço por mim</span> ou{" "}
-          <span className="font-semibold text-texto">com um adulto ao pé</span>. Só os que ficam com
-          o adulto — os difíceis, os que costumas deixar para o fim — fazem a sessão com a app.
+          Escolhe a disciplina, escreve o que há para fazer — uma cópia, a ficha da página 12… — e
+          toca em <span className="font-semibold text-texto">Juntar</span>. Pode haver várias coisas
+          na mesma disciplina. Depois, na tabela, marca quem faz cada uma:{" "}
+          <span className="font-semibold text-texto">por mim</span> ou{" "}
+          <span className="font-semibold text-texto">com um adulto ao pé</span>. Só as que ficam com
+          o adulto — as difíceis, as que costumas deixar para o fim — fazem a sessão com a app.
+          Cada uma pode ter até <span className="font-semibold text-texto">3 partes</span>: cada
+          parte é um bloco de tempo, e cada bloco dá um carimbo.
         </div>
 
-        <Rotulo className="mt-5">Todos os trabalhos de hoje</Rotulo>
-        <div className="mt-2 space-y-1.5">
-          {porArrumar.map((t) => linha(
-            t,
-            <button className="px-1 text-[13px] text-magenta" aria-label="Tirar este trabalho"
-                    onClick={() => tirar(t.id)}>×</button>,
-            <div className="mt-2 flex gap-2">
-              <button onClick={() => arrumar(t.id, "sozinha")}
-                className="flex-1 rounded-lg border border-contorno bg-sup2 py-2 text-[13px] text-texto transicao active:bg-contorno">
-                Faço por mim
-              </button>
-              <button onClick={() => arrumar(t.id, "adulto")}
-                className="flex-1 rounded-lg border py-2 text-[13px] font-medium text-texto transicao"
-                style={{ borderColor: TIJOLO, background: TIJOLO + "12" }}>
-                Com um adulto ao pé
-              </button>
-            </div>
-          ))}
-          {!tpcs.length && <Vazio>Nada escrito ainda.</Vazio>}
-          {!!tpcs.length && !porArrumar.length && (
-            <div className="py-2 text-center text-[13px] text-rot">Já arrumaste todos.</div>
-          )}
-        </div>
-
-        {!!porMim.length && (
-          <>
-            <Rotulo className="mt-5">Faço por mim</Rotulo>
-            <div className="mt-2 space-y-1.5">
-              {porMim.map((t) => linha(
-                t,
-                <button className="px-1 text-[13px] text-sec" onClick={() => arrumar(t.id, "sozinha")}>Desfazer</button>,
-                <button onClick={() => alternarMostrar(t.id)}
-                  className={"mt-2 w-full rounded-lg border py-1.5 text-[12px] transicao " +
-                    (t.quisMostrar ? "border-transparent text-white" : "border-contorno bg-sup text-sec")}
-                  style={t.quisMostrar ? { background: TIJOLO } : {}}>
-                  {t.quisMostrar ? "✓ Quero mostrar" : "Quero mostrar"}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {!!escolhidos.length && (
-          <>
-            <Rotulo className="mt-5">Com um adulto ao pé</Rotulo>
-            <div className="mt-2 space-y-1.5">
-              {escolhidos.map((t) => linha(
-                t,
-                <button className="px-1 text-[13px] text-sec" onClick={() => arrumar(t.id, "adulto")}>Desfazer</button>,
-                null
-              ))}
-            </div>
-          </>
-        )}
-
-        <Rotulo className="mt-5">Juntar um trabalho</Rotulo>
+        <Rotulo className="mt-5">Juntar o que há para fazer</Rotulo>
         <div className="mt-2 rounded-xl border p-3"
              style={{ borderColor: aviso ? TIJOLO : "#E2E7EF" }}>
           <div className="flex flex-wrap gap-1.5">
@@ -723,20 +835,111 @@ function Sessao({ dados, data, atualizar, aoSair }) {
               <Botao onClick={juntarDisciplina}>Pôr</Botao>
             </div>
           )}
-          <div className="mt-2 flex gap-2">
+          <div className="mt-3 text-[13px] text-sec">
+            {discSel ? <><span className="font-semibold text-texto">{discSel.nome}</span> — o que tens para fazer?</>
+                     : "Escolhe primeiro a disciplina."}
+          </div>
+          <div className="mt-1.5 flex gap-2">
             <input className="flex-1 rounded-lg border border-contorno bg-sup px-3 py-2 text-[14px] text-texto placeholder:text-rot outline-none focus:border-magenta"
-              placeholder="o que é (opcional)" value={novo.texto}
-              onChange={(e) => setNovo((n) => ({ ...n, texto: e.target.value }))}
+              placeholder="o que é: uma cópia, a ficha da página 12…" value={novo.texto}
+              onChange={(e) => { setNovo((n) => ({ ...n, texto: e.target.value })); setAviso(""); }}
               onKeyDown={(e) => { if (e.key === "Enter") juntarTpc(); }} />
             <Botao onClick={juntarTpc}>Juntar</Botao>
           </div>
           {aviso && <div className="mt-2 text-[12px] leading-relaxed text-laranja">{aviso}</div>}
         </div>
 
-        {escolhidos.length > 2 && (
+        <Rotulo className="mt-6">O que há para fazer hoje</Rotulo>
+        {!tpcs.length ? (
+          <Vazio>Nada escrito ainda.</Vazio>
+        ) : (
+          <>
+            <table className="mt-2 w-full text-left" style={{ borderCollapse: "collapse" }}>
+              <thead>
+                <tr>
+                  <th className="text-[11px] uppercase tracking-[0.18em] text-rot" style={{ fontWeight: 400, paddingBottom: 6, paddingRight: 8 }}>O que é</th>
+                  <th className="text-[11px] uppercase tracking-[0.18em] text-rot" style={{ fontWeight: 400, paddingBottom: 6 }}>Quem faz</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tpcs.map((t) => {
+                  const d = disciplinaPorId(dados, t.disciplinaId);
+                  return (
+                    <tr key={t.id} className="border-t border-contorno" style={{ verticalAlign: "top" }}>
+                      <td className="py-2.5" style={{ paddingRight: 8 }}>
+                        <div className="flex items-start gap-2">
+                          <span className="mt-1.5"><Ponto cor={d ? d.cor : "#9FB6D0"} /></span>
+                          <span className="min-w-0 flex-1" style={{ overflowWrap: "anywhere" }}>
+                            <span className="block text-[14px] font-medium text-texto">{d ? d.nome : "—"}</span>
+                            {t.texto && <span className="block text-[13px] text-sec">{t.texto}</span>}
+                            {t.modo === "sozinha" && (
+                              <button onClick={() => alternarMostrar(t.id)}
+                                className="mt-1 text-[12px]" style={{ color: t.quisMostrar ? TIJOLO : "#6E86A6" }}>
+                                {t.quisMostrar ? "✓ Quero mostrar" : "Quero mostrar"}
+                              </button>
+                            )}
+                          </span>
+                          <button className="px-1 text-[13px] text-magenta" aria-label="Tirar esta linha"
+                                  onClick={() => tirar(t.id)}>×</button>
+                        </div>
+                      </td>
+                      <td className="py-2.5" style={{ width: 120 }}>
+                        <div className="space-y-1.5">
+                          <button onClick={() => arrumar(t.id, "sozinha")}
+                            className={"w-full rounded-lg border px-2 py-1.5 text-[13px] transicao " +
+                              (t.modo === "sozinha" ? "border-transparent text-white" : "border-contorno bg-sup text-texto")}
+                            style={t.modo === "sozinha" ? { background: "#6E86A6" } : {}}>
+                            Faço por mim
+                          </button>
+                          <button onClick={() => arrumar(t.id, "adulto")}
+                            className={"w-full rounded-lg border px-2 py-1.5 text-[13px] transicao " +
+                              (t.modo === "adulto" ? "border-transparent text-white" : "text-texto")}
+                            style={t.modo === "adulto" ? { background: TIJOLO } : { borderColor: TIJOLO, background: TIJOLO + "12" }}>
+                            Com adulto ao pé
+                          </button>
+                          {t.modo === "adulto" && (
+                            <div>
+                              <div className="text-[11px] text-rot">Em quantas partes?</div>
+                              <div className="mt-1 flex gap-1">
+                                {[1, 2, 3].map((n) => (
+                                  <button key={n} onClick={() => mudarPartes(t.id, n)}
+                                    aria-label={n === 1 ? "1 parte" : `${n} partes`}
+                                    className={"flex-1 rounded-md border py-1 text-[13px] transicao " +
+                                      (t.partes === n ? "border-transparent text-white" : "border-contorno bg-sup text-texto")}
+                                    style={t.partes === n ? { background: TIJOLO } : {}}>{n}</button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <div className="border-t border-contorno text-[12px] text-sec" style={{ paddingTop: 8 }}>
+              Faço por mim: {porMim.length} · Com adulto ao pé: {escolhidos.length} · Por escolher: {porArrumar.length}
+            </div>
+          </>
+        )}
+
+        {lista.length > 0 && (
+          <div className="mt-3 rounded-xl bg-sup2 px-3 py-2.5 text-[13px] leading-relaxed text-texto">
+            Hoje: <span className="font-semibold">{lista.length} {lista.length === 1 ? "bloco" : "blocos"}</span>.
+            {" "}{cfg.nivel === 2
+              ? (lista.length === 1 ? "O prémio abre quando fizeres este bloco."
+                                    : `O prémio abre quando fizeres os ${lista.length} blocos.`)
+              : (minimoDe(cfg, lista.length) === 1
+                  ? "O prémio abre depois de 1 bloco."
+                  : `O prémio abre depois de ${minimoDe(cfg, lista.length)} blocos.`)}
+          </div>
+        )}
+
+        {lista.length >= 4 && (
           <div className="mt-3 rounded-xl bg-laranja/10 px-3 py-2.5 text-[12px] leading-relaxed text-laranja">
-            Há {escolhidos.length} com um adulto ao pé. A app é para a parte difícil, não para a tarde
-            toda — com mais de dois, a sessão fica longa e deixa de se cumprir.
+            Há {lista.length} blocos. A app é para a parte difícil, não para a tarde toda — com
+            tantos blocos, a sessão fica longa e deixa de se cumprir.
           </div>
         )}
 
@@ -781,7 +984,7 @@ function Sessao({ dados, data, atualizar, aoSair }) {
   }
 
   if (passo === "previsao") {
-    const total = escolhidos.length * dados.config.bloco + (escolhidos.length - 1) * dados.config.pausa;
+    const total = lista.length * dados.config.bloco + (lista.length - 1) * dados.config.pausa;
     return (
       <Envelope aoSair={aoSair} titulo="Antes de começar">
         <div className="text-center text-[19px] font-semibold text-texto">
@@ -789,11 +992,19 @@ function Sessao({ dados, data, atualizar, aoSair }) {
         </div>
         <div className="mt-1 text-center text-[13px] text-sec">
           {cfg.esconderTempo
-            ? (escolhidos.length === 1 ? "Um bloco." : `${escolhidos.length} blocos.`)
+            ? (lista.length === 1 ? "Um bloco." : `${lista.length} blocos.`)
             : <>
-                {escolhidos.length === 1 ? "Um bloco" : `${escolhidos.length} blocos`} de {dados.config.bloco} minutos.
+                {lista.length === 1 ? "Um bloco" : `${lista.length} blocos`} de {dados.config.bloco} minutos.
                 {" "}Acaba por volta das {paraHora(agoraMinutos() + total)}.
               </>}
+        </div>
+        <div className="mt-2 text-center text-[13px] text-texto">
+          {cfg.nivel === 2
+            ? (lista.length === 1 ? "O prémio abre quando fizeres este bloco."
+                                  : `O prémio abre quando fizeres os ${lista.length} blocos.`)
+            : (minimoDe(cfg, lista.length) === 1
+                ? "O prémio abre depois de 1 bloco."
+                : `O prémio abre depois de ${minimoDe(cfg, lista.length)} blocos.`)}
         </div>
         <div className="mt-6 flex gap-3">
           {[["acaba", "👍", "Acho que sim"], ["nao", "🤔", "Não sei"]].map(([v, e, t]) => (
@@ -812,7 +1023,7 @@ function Sessao({ dados, data, atualizar, aoSair }) {
   }
 
   if (passo === "bloco") {
-    const t = escolhidos[bloco];
+    const t = lista[bloco];
     const d = t ? disciplinaPorId(dados, t.disciplinaId) : null;
     const cor = d ? d.cor : TIJOLO;
     return (
@@ -820,7 +1031,7 @@ function Sessao({ dados, data, atualizar, aoSair }) {
         <div className="flex items-center justify-between px-4 pt-4">
           <button className="px-2 py-1 text-[13px] text-rot" onClick={aoSair}>Sair</button>
           <div className="text-[12px] text-sec">
-            {escolhidos.length > 1 ? `Bloco ${bloco + 1} de ${escolhidos.length}` : "A trabalhar"}
+            {lista.length > 1 ? `Bloco ${bloco + 1} de ${lista.length}` : "A trabalhar"}
           </div>
           <span className="w-10" />
         </div>
@@ -829,7 +1040,8 @@ function Sessao({ dados, data, atualizar, aoSair }) {
           <Ponto cor={cor} className="h-4 w-4" />
           <div className="text-center">
             <div className="text-[26px] font-semibold text-texto">{d ? d.nome : "Trabalho"}</div>
-            {t && t.texto && <div className="mt-1 text-[15px] text-sec">{t.texto}</div>}
+            {t && t.texto && <div className="mt-1 text-[15px] text-sec" style={{ overflowWrap: "anywhere" }}>{t.texto}</div>}
+            {t && t.de > 1 && <div className="mt-1 text-[13px] text-rot">Parte {t.parte} de {t.de}</div>}
           </div>
           {dados.config.mostrarBarra && !cfg.esconderTempo && (
             <div className="w-full max-w-[320px]"><Barra fracao={restam / (dados.config.bloco * 60)} cor={cor} /></div>
@@ -848,13 +1060,80 @@ function Sessao({ dados, data, atualizar, aoSair }) {
 
         <div className="px-6 pb-8">
           <Botao tom="forte" className="w-full" onClick={() => { fim.current = Date.now(); setRestam(0); }}>
-            Já acabei este
+            Parar este bloco
           </Botao>
           <div className="mt-3 text-center text-[12px] text-rot">
-            Quando o tempo acabar, este bloco acaba — mesmo por acabar.
+            Quando o tempo acabar, o bloco acaba — mesmo que a parte não esteja acabada.
           </div>
         </div>
       </div>
+    );
+  }
+
+  /* O carimbo do bloco: ganha-se por ter começado e parado. A pergunta vem DEPOIS
+     e não muda nada — as duas respostas estão bem. */
+  if (passo === "carimbo") {
+    const ult = feitos[feitos.length - 1] || {};
+    const alvo = alvoDaSessao(s);
+    const faltam = Math.max(0, alvo - feitos.length);
+    const ultimo = bloco + 1 >= lista.length;
+    const podeParar = !ultimo && s.nivel !== 2 && feitos.length >= alvo;
+    const dd = disciplinaPorId(dados, ult.disciplinaId);
+    return (
+      <Envelope aoSair={aoSair} titulo="Carimbo">
+        <div className="text-center">
+          <div className="text-[26px] font-semibold text-texto">Ganhaste um carimbo.</div>
+          <div className="mt-1 text-[14px] text-sec">
+            Começaste e paraste{dd ? ` em ${dd.nome}` : ""}. É isso que conta.
+          </div>
+        </div>
+        <div className="mx-auto mt-5 max-w-[280px]">
+          <CartaoCarimbos carimbos={feitos.map((f) => ({ disciplinaId: f.disciplinaId, aHoras: false }))}
+                          total={Math.max(lista.length, feitos.length)} dados={dados} animarUltimo />
+        </div>
+        <div className="mt-2 text-center text-[13px] text-sec">
+          {feitos.length} de {Math.max(lista.length, feitos.length)} {lista.length === 1 ? "bloco" : "blocos"}
+          {faltam > 0
+            ? ` · faltam ${faltam} para abrir o prémio`
+            : " · já podes abrir o prémio de hoje"}
+        </div>
+
+        <div className="mt-7">
+          <div className="text-center text-[17px] font-semibold text-texto">Como correu esta parte?</div>
+          <div className="mt-3 space-y-2">
+            {[["acabei", "Acabei esta parte"], ["mais", "Preciso de mais tempo"]].map(([v, t]) => (
+              <button key={v} onClick={() => responderBloco({ resposta: ult.resposta === v ? null : v,
+                                                              porque: v === "mais" && ult.resposta !== v ? ult.porque : null })}
+                className={"w-full rounded-xl border px-4 py-3 text-[15px] transicao " +
+                  (ult.resposta === v ? "border-transparent text-white" : "border-contorno bg-sup text-texto")}
+                style={ult.resposta === v ? { background: TIJOLO } : {}}>{t}</button>
+            ))}
+          </div>
+          <div className="mt-2 text-center text-[12px] leading-relaxed text-rot">
+            As duas respostas estão bem e o carimbo já é teu. Responder é opcional.
+          </div>
+          {ult.resposta === "mais" && (
+            <div className="mt-4">
+              <div className="text-center text-[13px] text-sec">Se quiseres, diz porquê:</div>
+              <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                {PORQUES.map((p) => (
+                  <button key={p.id} onClick={() => responderBloco({ porque: ult.porque === p.id ? null : p.id })}
+                    className={"rounded-full border px-3 py-1.5 text-[13px] transicao " +
+                      (ult.porque === p.id ? "border-transparent text-white" : "border-contorno bg-sup text-texto")}
+                    style={ult.porque === p.id ? { background: "#6E86A6" } : {}}>{p.t}</button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <Botao tom="forte" className="mt-7 w-full" onClick={seguir}>
+          {ultimo ? "Abrir o prémio de hoje" : "Continuar, depois da pausa"}
+        </Botao>
+        {podeParar && (
+          <Botao className="mt-2 w-full" onClick={terminar}>Já chega por hoje — abrir o prémio</Botao>
+        )}
+      </Envelope>
     );
   }
 
@@ -920,9 +1199,9 @@ const PORQUES = [
   { id: "comecar", t: "Custou-me começar" },
 ];
 
-function Carta({ carta, grande, podeTrocar, aoTrocar, cor }) {
+function Carta({ carta, grande, podeTrocar, aoTrocar, cor, semMargem }) {
   return (
-    <div className="mt-6 w-full">
+    <div className={(semMargem ? "" : "mt-6 ") + "w-full"}>
       <Rotulo className="text-center">{grande ? "O super prémio é" : "O prémio de hoje é"}</Rotulo>
       <div className="mt-3 rounded-3xl border-2 px-5 py-7 text-center subir"
            style={{ borderColor: cor, background: cor + "12" }}>
@@ -955,8 +1234,9 @@ function Fim({ dados, data, atualizar, aoSair }) {
   useEffect(() => {
     if (s.carta || tirou.current) return;
     tirou.current = true;
+    if (s.premio === false) return;      // o prémio não abriu nesta sessão
     atualizar((d) => {
-      const c = tirarCarta(d, false);
+      const c = tirarCarta(d, false, cartasRecentes(d, data));
       if (!c) return;
       const usadas = [...(d.baralho.pequenoUsadas || []), c.id];
       const baralho = baralhoDe(d, false);
@@ -971,14 +1251,14 @@ function Fim({ dados, data, atualizar, aoSair }) {
      atribuído lá dentro chega vazio a quem o lê logo a seguir. */
   useEffect(() => {
     if (!cheio || cartaGrande) return;
-    const c = tirarCarta(dados, true);
+    const c = tirarCarta(dados, true, ((dados.cartoesCompletos || []).slice(-1)[0] || {}).premioId);
     if (!c) return;
     setCartaGrande(c);
     atualizar((d) => {
       const usadas = [...(d.baralho.grandeUsadas || []), c.id];
       const baralho = baralhoDe(d, true);
       d.baralho = { ...d.baralho, grandeUsadas: usadas.length >= baralho.length ? [] : usadas };
-      d.cartoesCompletos = [...(d.cartoesCompletos || []), { data, premio: c.t }];
+      d.cartoesCompletos = [...(d.cartoesCompletos || []), { data, premio: c.t, premioId: c.id }];
       d.cartao = [];
     });
   }, [cheio]);
@@ -986,7 +1266,7 @@ function Fim({ dados, data, atualizar, aoSair }) {
   function trocarPequena() {
     atualizar((d) => {
       const atual = sessaoDe(d, data);
-      const c = tirarCarta(d, false, atual.carta && atual.carta.id);
+      const c = tirarCarta(d, false, [...cartasRecentes(d, data), atual.carta && atual.carta.id]);
       if (!c) return;
       d.baralho = { ...d.baralho, pequenoUsadas: [...(d.baralho.pequenoUsadas || []), c.id] };
       d.sessoes = { ...d.sessoes, [data]: { ...atual, carta: c, trocas: (atual.trocas || 0) + 1 } };
@@ -999,7 +1279,7 @@ function Fim({ dados, data, atualizar, aoSair }) {
     atualizar((d) => {
       d.baralho = { ...d.baralho, grandeUsadas: [...(d.baralho.grandeUsadas || []), c.id] };
       d.cartoesCompletos = d.cartoesCompletos.map((x, i) =>
-        i === d.cartoesCompletos.length - 1 ? { ...x, premio: c.t } : x);
+        i === d.cartoesCompletos.length - 1 ? { ...x, premio: c.t, premioId: c.id } : x);
     });
   }
   function responder(campos) {
@@ -1009,15 +1289,36 @@ function Fim({ dados, data, atualizar, aoSair }) {
   const carimbosMostrar = cartaGrande ? Array.from({ length: dados.config.carimbosPorCartao },
     (_, i) => ({ disciplinaId: null, aHoras: false })) : cartao;
 
+  /* Sessões feitas antes da 1.3 não têm blocos registados e mantêm o fim antigo. */
+  const feitos = s.feitos || [];
+  const comBlocos = feitos.length > 0;
+  /* a festa muda de dia para dia */
+  const simbolos = CHUVAS[Object.values(dados.sessoes || {}).filter((x) => x.terminou).length % CHUVAS.length];
+  const [grandeAberta, setGrandeAberta] = useState(false);
+
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-fundo">
       <div className="mx-auto w-full max-w-[460px] px-5 py-8">
         <div className="text-center">
-          <div className="text-[26px] font-semibold text-texto">Acabou o tempo.</div>
+          <div className="text-[26px] font-semibold text-texto">
+            {comBlocos ? (s.premio === false ? "Por hoje ficamos aqui." : "Conseguiste!") : "Acabou o tempo."}
+          </div>
           <div className="mt-1.5 text-[15px] text-sec">
-            Cumpriste o combinado: começaste e paraste. Isso é que conta.
+            {comBlocos
+              ? `Começaste e paraste ${feitos.length} ${feitos.length === 1 ? "bloco" : "blocos"}${s.planeados ? ` de ${s.planeados}` : ""}. Isso é que conta.`
+              : "Cumpriste o combinado: começaste e paraste. Isso é que conta."}
           </div>
         </div>
+
+        {comBlocos && (
+          <div className="mt-6">
+            <Rotulo className="text-center">Os carimbos de hoje</Rotulo>
+            <div className="mx-auto mt-3 max-w-[280px]">
+              <CartaoCarimbos carimbos={feitos.map((f) => ({ disciplinaId: f.disciplinaId, aHoras: false }))}
+                              total={Math.max(s.planeados || 0, feitos.length)} dados={dados} />
+            </div>
+          </div>
+        )}
 
         <div className="mt-7">
           <Rotulo className="text-center">O teu cartão</Rotulo>
@@ -1029,7 +1330,7 @@ function Fim({ dados, data, atualizar, aoSair }) {
           </div>
         </div>
 
-        {s.acabouTudo === null ? (
+        {!comBlocos && s.acabouTudo === null ? (
           <div className="mt-8">
             <div className="text-center text-[17px] font-semibold text-texto">Acabaste tudo?</div>
             <div className="mt-3 flex gap-3">
@@ -1037,7 +1338,7 @@ function Fim({ dados, data, atualizar, aoSair }) {
               <Botao className="flex-1" onClick={() => responder({ acabouTudo: false })}>Ainda não</Botao>
             </div>
           </div>
-        ) : s.acabouTudo === false && !s.porque ? (
+        ) : !comBlocos && s.acabouTudo === false && !s.porque ? (
           <div className="mt-8">
             <div className="text-center text-[17px] font-semibold text-texto">Ficou por acabar porquê?</div>
             <div className="mt-3 space-y-2">
@@ -1052,12 +1353,23 @@ function Fim({ dados, data, atualizar, aoSair }) {
         ) : (
           <>
             {s.carta && (
-              <Carta carta={s.carta} cor={TIJOLO} podeTrocar={(s.trocas || 0) < 1}
-                     aoTrocar={trocarPequena} />
+              <Revelacao rotulo="O prémio de hoje" cor={TIJOLO} simbolos={simbolos} jaAberta={!!s.revelada}
+                         aoAbrir={() => responder({ revelada: true })}>
+                <Carta carta={s.carta} cor={TIJOLO} podeTrocar={(s.trocas || 0) < 1}
+                       aoTrocar={trocarPequena} />
+              </Revelacao>
+            )}
+            {s.premio === false && (
+              <div className="mt-6 rounded-2xl bg-sup2 px-4 py-4 text-center text-[14px] leading-relaxed text-sec">
+                Hoje o prémio não abriu. Amanhã há outro dia, e o cartão não perdeu nada.
+              </div>
             )}
             {cartaGrande && (
-              <Carta carta={cartaGrande} grande cor="#D9A008" podeTrocar={trocasGrande < 1}
-                     aoTrocar={trocarGrande} />
+              <Revelacao rotulo="O super prémio" cor="#D9A008" simbolos={CHUVAS[(CHUVAS.indexOf(simbolos) + 1) % CHUVAS.length]}
+                         jaAberta={false} aoAbrir={() => setGrandeAberta(true)}>
+                <Carta carta={cartaGrande} grande cor="#D9A008" podeTrocar={trocasGrande < 1}
+                       aoTrocar={trocarGrande} />
+              </Revelacao>
             )}
             {paraMostrar.length > 0 && (
               <div className="mt-6 rounded-2xl border border-contorno bg-sup px-4 py-3">
@@ -1085,12 +1397,85 @@ function Fim({ dados, data, atualizar, aoSair }) {
 }
 
 /* --------------------------------------------------------------------------
+   COMO FUNCIONA — para a criança
+   É o momento de treino: explica, em comportamentos, como se trabalha num bloco.
+   A app ENSINA isto, não o MEDE: ninguém é avaliado por fazer o treino, e o
+   nível 2 só se abre depois de a criança o ter visto.
+   -------------------------------------------------------------------------- */
+const PASSOS_CRIANCA = [
+  { t: "O que vais fazer",
+    c: "Escreves o que tens para fazer hoje. Depois escolhes o que fazes por ti e o que fazes com um adulto ao pé. É com o adulto que usas esta app." },
+  { t: "Partes e blocos",
+    c: "Cada coisa que fazes com o adulto pode ter 1, 2 ou 3 partes. Cada parte é um bloco de tempo, e depois de cada bloco há uma pausa." },
+  { t: "Como se trabalha num bloco",
+    c: "O material à frente. A caneta na mão. Só esta parte, mais nada. Se te perderes ou não percebes, dizes «preciso de ajuda» — isso também é trabalhar neste bloco. Não precisas de acabar." },
+  { t: "Treino de um minuto", treino: true,
+    c: "Experimenta agora, sem tempo e sem ninguém a avaliar. Toca em cada coisa quando a fizeres." },
+  { t: "O carimbo",
+    c: "No fim de cada bloco ganhas um carimbo. Ganhas por teres começado e por teres parado quando o tempo acabou — mesmo que a parte não esteja acabada. Depois dizes como correu: «Acabei esta parte» ou «Preciso de mais tempo». As duas estão bem." },
+  { t: "O prémio",
+    c: "Quando tiveres os blocos combinados para hoje, abres o prémio do dia. Nunca é igual ao de ontem e é sempre tempo com um adulto." },
+];
+const TREINO = [
+  "Pôr o material à minha frente",
+  "Pegar na caneta",
+  "Ler o que é para fazer",
+  "Dizer em voz alta a primeira coisa que vou fazer",
+];
+
+function ComoFunciona({ aoFechar }) {
+  const [i, setI] = useState(0);
+  const [feitas, setFeitas] = useState([]);
+  const p = PASSOS_CRIANCA[i];
+  const ultimo = i === PASSOS_CRIANCA.length - 1;
+  return (
+    <Envelope aoSair={() => aoFechar(false)} titulo="Como funciona">
+      <div className="flex justify-center gap-1.5">
+        {PASSOS_CRIANCA.map((_, k) => (
+          <span key={k} className="h-2 w-2 rounded-full"
+                style={{ background: k === i ? TIJOLO : "#E2E7EF" }} />
+        ))}
+      </div>
+      <div className="mt-6 text-center text-[11px] uppercase tracking-[0.18em] text-rot">
+        {i + 1} de {PASSOS_CRIANCA.length}
+      </div>
+      <div className="mt-2 text-center text-[22px] font-semibold text-texto">{p.t}</div>
+      <div className="mt-3 text-center text-[16px] leading-relaxed text-texto">{p.c}</div>
+      {p.treino && (
+        <div className="mt-4 space-y-1.5">
+          {TREINO.map((m, k) => {
+            const feito = feitas.includes(k);
+            return (
+              <button key={k} onClick={() => setFeitas((l) => feito ? l.filter((x) => x !== k) : [...l, k])}
+                className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transicao active:bg-sup2">
+                <span className={"flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 text-[13px] text-white transicao " +
+                  (feito ? "border-transparent" : "border-contorno")}
+                  style={feito ? { background: TIJOLO } : {}}>{feito ? "✓" : ""}</span>
+                <span className={"text-[15px] " + (feito ? "text-rot line-through" : "text-texto")}>{m}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div className="mt-8 flex gap-3">
+        {i > 0 && <Botao className="flex-1" onClick={() => setI(i - 1)}>Anterior</Botao>}
+        {ultimo
+          ? <Botao tom="forte" className="flex-1" onClick={() => aoFechar(true)}>Percebi</Botao>
+          : <Botao tom="forte" className="flex-1" onClick={() => setI(i + 1)}>Seguinte</Botao>}
+      </div>
+      <Assinatura className="mt-8" />
+    </Envelope>
+  );
+}
+
+/* --------------------------------------------------------------------------
    VISTA DA CRIANÇA
    -------------------------------------------------------------------------- */
-function VistaCrianca({ dados, data, aoComecar, aoAdultos }) {
+function VistaCrianca({ dados, data, aoComecar, aoAdultos, aoComoFunciona }) {
   const s = sessaoDe(dados, data);
   const cartao = dados.cartao || [];
   const feito = s.terminou;
+  const feitosHoje = s.feitos || [];
 
   return (
     <div className="px-5 py-6">
@@ -1116,12 +1501,29 @@ function VistaCrianca({ dados, data, aoComecar, aoAdultos }) {
         </button>
       )}
 
+      <button onClick={aoComoFunciona} className="mt-3 block w-full py-1.5 text-center text-[13px] text-sec">
+        Como funciona
+      </button>
+
+      {s.planeados > 0 && (
+        <div className="mt-5">
+          <Rotulo>Os carimbos de hoje</Rotulo>
+          <div className="mt-3 max-w-[280px]">
+            <CartaoCarimbos carimbos={feitosHoje.map((f) => ({ disciplinaId: f.disciplinaId, aHoras: false }))}
+                            total={Math.max(s.planeados, feitosHoje.length)} dados={dados} />
+          </div>
+          <div className="mt-2 text-[13px] text-sec">
+            {feitosHoje.length} de {Math.max(s.planeados, feitosHoje.length)} {s.planeados === 1 ? "bloco" : "blocos"}.
+          </div>
+        </div>
+      )}
+
       <div className="mt-6">
         <Rotulo>O teu cartão</Rotulo>
         <div className="mt-3"><CartaoCarimbos carimbos={cartao} total={dados.config.carimbosPorCartao} dados={dados} /></div>
         <div className="mt-2 text-[13px] text-sec">
           {cartao.length} de {dados.config.carimbosPorCartao} carimbos.
-          {cartao.length < dados.config.carimbosPorCartao && " Cartão cheio, super prémio."}
+          {cartao.length < dados.config.carimbosPorCartao && " Quando o cartão ficar cheio, há um super prémio."}
         </div>
       </div>
 
@@ -1224,9 +1626,50 @@ function gerarResumo(dados, hoje) {
     }
     L.push("");
 
-    const naoAcabou = dias.filter((d) => dados.sessoes[d].acabouTudo === false);
-    L.push("O QUE FICOU POR ACABAR");
-    L.push(`Ficou trabalho por acabar em ${naoAcabou.length} de ${dias.length} sessões.`);
+    /* Blocos e prémio: a partir da 1.3 cada bloco fechado fica registado. */
+    const comBlocos = dias.filter((d) => (dados.sessoes[d].feitos || []).length > 0);
+    if (comBlocos.length) {
+      const S = (d) => dados.sessoes[d];
+      const planeados = comBlocos.reduce((n, d) => n + (S(d).planeados || 0), 0);
+      const fechados = comBlocos.reduce((n, d) => n + S(d).feitos.length, 0);
+      const n1 = comBlocos.filter((d) => S(d).nivel !== 2).length, n2 = comBlocos.length - n1;
+      const premios = comBlocos.filter((d) => S(d).premio === true).length;
+      L.push("BLOCOS E PRÉMIO");
+      L.push(`Em ${comBlocos.length} ${comBlocos.length === 1 ? "sessão" : "sessões"} com blocos registados, a criança começou e fechou ${fechados} de ${planeados} blocos planeados.`);
+      L.push(`Nível 1 (mínimo de blocos): ${n1} ${n1 === 1 ? "sessão" : "sessões"}. Nível 2 (todos os blocos planeados): ${n2} ${n2 === 1 ? "sessão" : "sessões"}.`);
+      L.push(`O prémio abriu em ${premios} de ${comBlocos.length} ${comBlocos.length === 1 ? "sessão" : "sessões"}.`);
+      const todos = comBlocos.flatMap((d) => S(d).feitos);
+      const acabei = todos.filter((f) => f.resposta === "acabei").length;
+      const mais = todos.filter((f) => f.resposta === "mais").length;
+      const semResp = todos.length - acabei - mais;
+      L.push(`Em ${todos.length} blocos fechados, a criança disse «acabei esta parte» em ${acabei}, «preciso de mais tempo» em ${mais}` +
+             (semResp ? ` e não respondeu em ${semResp}.` : "."));
+      if (mais) {
+        const c = {};
+        todos.filter((f) => f.resposta === "mais" && f.porque).forEach((f) => { c[f.porque] = (c[f.porque] || 0) + 1; });
+        const ditos = PORQUES.filter((p) => c[p.id]).map((p) => `${p.t.toLowerCase()} ${c[p.id]}`);
+        if (ditos.length) L.push("Quando disse que precisava de mais tempo e quis explicar: " + ditos.join(", ") + ".");
+      }
+      const porDisc = {};
+      todos.forEach((f) => {
+        const x = disciplinaPorId(dados, f.disciplinaId);
+        if (!x) return;
+        const o = porDisc[x.nome] || (porDisc[x.nome] = { total: 0, mais: 0 });
+        o.total += 1; if (f.resposta === "mais") o.mais += 1;
+      });
+      const ordD = Object.entries(porDisc).filter(([, o]) => o.mais > 0).sort((a, b) => b[1].mais - a[1].mais).slice(0, 3);
+      if (ordD.length) {
+        L.push("Onde disse mais vezes que precisava de mais tempo: " +
+          ordD.map(([n, o]) => `${n} (${o.mais} de ${o.total} blocos)`).join(", ") + ".");
+      }
+      L.push("(O carimbo de cada bloco ganha-se por começar e parar, nunca por acabar. A resposta é o que a criança disse, não uma medida do que consegue fazer.)");
+      L.push("");
+    }
+
+    const comPergunta = dias.filter((d) => dados.sessoes[d].acabouTudo !== null && dados.sessoes[d].acabouTudo !== undefined);
+    const naoAcabou = comPergunta.filter((d) => dados.sessoes[d].acabouTudo === false);
+    if (comPergunta.length) L.push("O QUE FICOU POR ACABAR");
+    if (comPergunta.length) L.push(`Ficou trabalho por acabar em ${naoAcabou.length} de ${comPergunta.length} ${comPergunta.length === 1 ? "sessão com resposta" : "sessões com resposta"}.`);
     if (naoAcabou.length) {
       const c = {};
       naoAcabou.forEach((d) => { const p = dados.sessoes[d].porque; if (p) c[p] = (c[p] || 0) + 1; });
@@ -1282,20 +1725,80 @@ function gerarResumo(dados, hoje) {
         return (s.previsao === "acaba") === (s.acabouTudo === true);
       }).length;
       L.push("O QUE A CRIANÇA ACHAVA ANTES DE COMEÇAR");
-      L.push(`Em ${comPrev.length} sessões com resposta, o que achava bateu certo com o que aconteceu em ${acertou}.`);
+      L.push(`Em ${comPrev.length} ${comPrev.length === 1 ? "sessão com resposta" : "sessões com resposta"}, o que achava bateu certo com o que aconteceu em ${acertou}.`);
       L.push("");
     }
   }
 
   L.push("O CARTÃO");
   L.push(`Cartões cheios: ${(dados.cartoesCompletos || []).length}. No cartão atual: ${(dados.cartao || []).length} de ${dados.config.carimbosPorCartao} carimbos.`);
-  L.push("(O carimbo ganha-se por começar e parar no tempo combinado, nunca por acabar o trabalho.)");
+  L.push("(Cada bloco fechado dá um carimbo no cartão do dia. O cartão grande conta um carimbo por dia em que o prémio abriu. Ganha-se por começar e parar, nunca por acabar o trabalho.)");
   L.push("");
   L.push("(As contagens acima medem utilização da app nos dias em que ela foi aberta, não a capacidade da criança.)");
   L.push("");
   L.push("—");
   L.push("Os trabalhos de casa sem guerra · " + AUTORIA);
   return L.filter((x, i) => !(x === "" && L[i - 1] === "")).join("\n");
+}
+
+/* --------------------------------------------------------------------------
+   COMO FUNCIONA — para os adultos
+   Está no primeiro ecrã e, para quem já usa a app, na área dos adultos.
+   -------------------------------------------------------------------------- */
+function ExplicacaoAdultos() {
+  const passos = [
+    ["Escrever o dia", "A criança escreve o que há para fazer e escolhe o que faz por si e o que faz com um adulto ao pé. Cada coisa «com adulto» pode ter 1 a 3 partes; cada parte é um bloco."],
+    ["Preparar e prever", "Preparam a mesa e a criança diz se acha que acaba dentro do tempo. Não há resposta certa e não conta para nada."],
+    ["Trabalhar em blocos", "Um bloco de tempo, uma pausa, outro bloco. O adulto fica ao pé. No fim de cada bloco a criança ganha um carimbo e diz «acabei esta parte» ou «preciso de mais tempo». Ambas as respostas estão bem."],
+    ["Abrir o prémio", "Quando se chega ao número de blocos combinado, o prémio do dia abre. É sempre tempo com um adulto e nunca repete as cartas dos últimos dias."],
+  ];
+  return (
+    <div className="space-y-4 text-[14px] leading-relaxed text-texto">
+      <p>
+        Isto não serve para fazer os trabalhos todos. Serve para a <span className="font-semibold">parte
+        difícil</span> — a que se adia — ter uma hora para começar e um fim marcado. O que se ganha é por{" "}
+        <span className="font-semibold">começar e parar</span>, nunca por acabar.
+      </p>
+      <div>
+        <Rotulo>Como corre um dia</Rotulo>
+        <div className="mt-2 space-y-2">
+          {passos.map(([t, c], i) => (
+            <div key={i} className="flex gap-3 rounded-xl border border-contorno bg-sup px-3 py-2.5">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-white"
+                    style={{ background: TIJOLO }}>{i + 1}</span>
+              <div className="min-w-0">
+                <div className="text-[14px] font-semibold text-texto">{t}</div>
+                <div className="text-[13px] text-sec">{c}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div>
+        <Rotulo>Dois níveis</Rotulo>
+        <div className="mt-2 space-y-2 text-[13px]">
+          <div className="rounded-xl border border-contorno bg-sup px-3 py-2.5">
+            <span className="font-semibold">Nível 1 — começar e parar.</span> É o ponto de partida e o
+            mais importante. O prémio abre com um mínimo de blocos começados e fechados, em relação ao
+            que há nesse dia (por omissão, metade dos blocos previstos).
+          </div>
+          <div className="rounded-xl border border-contorno bg-sup px-3 py-2.5">
+            <span className="font-semibold">Nível 2 — cumprir o que se planeou.</span> O prémio abre
+            quando se fazem todos os blocos planeados. Está fechado até a criança ver «Como funciona»
+            (no ecrã da criança), e são os adultos que o ligam, quando o nível 1 já corre bem.
+          </div>
+        </div>
+      </div>
+      <p className="text-[13px] text-sec">
+        <span className="font-semibold text-texto">Estar a trabalhar num bloco</span> é material à
+        frente, caneta na mão, só aquela parte — e pedir ajuda quando se perde. A app explica isto à
+        criança, mas não o mede: quem vê é o adulto que está ao pé.
+      </p>
+      <p className="text-[13px] text-sec">
+        Tudo fica só neste telemóvel. Nada é enviado a ninguém e não há notificações.
+      </p>
+    </div>
+  );
 }
 
 /* --------------------------------------------------------------------------
@@ -1604,8 +2107,18 @@ function FolhaResumo({ dados, hoje, aoFechar }) {
   );
 }
 
-function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair }) {
+function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair, guardadoEm }) {
   const [aberta, setAberta] = useState("disciplinas");
+  /* «Guardado» aparece uns segundos depois de cada alteração: a app guarda sozinha,
+     e sem este sinal parece que falta um botão. */
+  const [vejoGuardado, setVejoGuardado] = useState(false);
+  const guardadoAoEntrar = useRef(guardadoEm);   // não mostrar só por abrir esta área
+  useEffect(() => {
+    if (!guardadoEm || guardadoEm === guardadoAoEntrar.current) return;
+    setVejoGuardado(true);
+    const t = setTimeout(() => setVejoGuardado(false), 2500);
+    return () => clearTimeout(t);
+  }, [guardadoEm]);
   const [resumo, setResumo] = useState(false);
   const alternar = (k) => setAberta((a) => (a === k ? null : k));
   const cfg = dados.config;
@@ -1618,6 +2131,9 @@ function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair }) {
     mudar({ idade: n, ...(cfg.bloco === blocoSugerido(antiga) ? { bloco: blocoSugerido(n) } : {}) });
   };
   const mudarHora = (k, v) => mudar({ horasPorDia: { ...(cfg.horasPorDia || {}), [k]: v } });
+  /* sessões em que o prémio abriu no nível 1: serve a sugestão do nível 2 */
+  const niveis1ComPremio = Object.values(dados.sessoes || {})
+    .filter((x) => (x.feitos || []).length > 0 && x.nivel !== 2 && x.premio === true).length;
 
   return (
     <div className="px-4 py-4">
@@ -1760,10 +2276,62 @@ function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair }) {
                 onChange={(e) => mudar({ carimbosPorCartao: Math.max(4, Math.min(20, Number(e.target.value) || 8)) })}
                 className="w-20 rounded-lg border border-contorno bg-sup px-3 py-2 text-[14px] text-texto outline-none focus:border-magenta" />
             </div>
+            <div>
+              <Rotulo>Nível</Rotulo>
+              <div className="mt-2 space-y-2">
+                {[[1, "Nível 1 · começar e parar", "O prémio abre com um mínimo de blocos começados e fechados."],
+                  [2, "Nível 2 · cumprir os blocos planeados", "O prémio abre quando se fazem todos os blocos que a criança planeou."]].map(([n, t, nota]) => {
+                  const fechado = n === 2 && !cfg.comoFuncionaVisto;
+                  const ligado = (cfg.nivel === 2 ? 2 : 1) === n;
+                  return (
+                    <button key={n} disabled={fechado} onClick={() => mudar({ nivel: n })}
+                      className={"w-full rounded-xl border px-3 py-2.5 text-left transicao " + (fechado ? "opacity-50" : "")}
+                      style={ligado ? { borderColor: TIJOLO, background: TIJOLO + "12" } : { borderColor: "#E2E7EF", background: "#fff" }}>
+                      <div className="text-[14px] font-semibold text-texto">{ligado ? "✓ " : ""}{t}</div>
+                      <div className="text-[12px] text-sec">{nota}</div>
+                    </button>
+                  );
+                })}
+              </div>
+              {!cfg.comoFuncionaVisto && (
+                <div className="mt-2 text-[12px] leading-relaxed text-laranja">
+                  O nível 2 ainda está fechado: abre depois de a criança ver «Como funciona» no ecrã
+                  da criança (o botão por baixo de «Começar»).
+                </div>
+              )}
+              {cfg.comoFuncionaVisto && cfg.nivel !== 2 && niveis1ComPremio >= SESSOES_PARA_SUGERIR_NIVEL_2 && (
+                <div className="mt-2 rounded-xl px-3 py-2.5 text-[12px] leading-relaxed"
+                     style={{ background: "#D9700815", color: "#D97008" }}>
+                  O prémio abriu em {niveis1ComPremio} sessões no nível 1. Pode ser altura de experimentar o
+                  nível 2, se a criança já percebeu como se trabalha num bloco. É uma sugestão; decidem os
+                  adultos, e podem voltar ao nível 1 em qualquer dia.
+                </div>
+              )}
+              {cfg.nivel !== 2 && (
+                <div className="mt-4">
+                  <div className="text-[12px] text-sec">Mínimo de blocos para o prémio (nível 1)</div>
+                  <div className="mt-2 flex gap-1.5">
+                    {[[0, "Automático"], [1, "1"], [2, "2"], [3, "3"], [4, "4"]].map(([n, t]) => (
+                      <button key={n} onClick={() => mudar({ minimoBlocos: n })}
+                        className={"flex-1 rounded-xl border py-2 text-[13px] transicao " +
+                          ((cfg.minimoBlocos || 0) === n ? "border-transparent text-white" : "border-contorno bg-sup text-texto")}
+                        style={(cfg.minimoBlocos || 0) === n ? { background: TIJOLO } : {}}>{t}</button>
+                    ))}
+                  </div>
+                  <div className="mt-1.5 text-[11px] leading-relaxed text-rot">
+                    Automático: metade dos blocos previstos nesse dia, no mínimo 1 (com 3 blocos, 2).
+                    Um número fixo nunca passa dos blocos previstos. A criança vê sempre, antes de
+                    começar, quantos blocos faltam para abrir o prémio.
+                  </div>
+                </div>
+              )}
+            </div>
             <div className="rounded-xl bg-sup2 px-3 py-3 text-[12px] leading-relaxed text-sec">
-              O carimbo ganha-se por <span className="font-semibold">começar e parar no tempo combinado</span>,
-              nunca por acabar o trabalho. Uma criança que não acabou porque o exercício era difícil
-              ganha o carimbo na mesma — não há veredicto de esforço, nem do adulto nem da app.
+              O carimbo de cada bloco ganha-se por <span className="font-semibold">começar e parar no tempo
+              combinado</span>, nunca por acabar o trabalho. Uma criança que não acabou porque o exercício
+              era difícil ganha o carimbo na mesma — não há veredicto de esforço, nem do adulto nem da app.
+              <br /><br />
+              O cartão grande conta um carimbo por dia em que o prémio abriu, não um por bloco.
               <br /><br />
               A estrela dourada aparece quando começou dentro dos quinze minutos da hora combinada.
               Não tira nada a ninguém: só acrescenta.
@@ -1790,6 +2358,11 @@ function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair }) {
           <EditorBaralho dados={dados} atualizar={atualizar} grande={true} />
         </Seccao>
 
+        <Seccao titulo="Como funciona" resumo="para os adultos"
+                aberta={aberta === "ajuda"} aoAlternar={() => alternar("ajuda")}>
+          <ExplicacaoAdultos />
+        </Seccao>
+
         <Seccao titulo="Cópia de segurança" resumo="guardar e restaurar"
                 aberta={aberta === "copia"} aoAlternar={() => alternar("copia")}>
           <SeccaoCopia dados={dados} recarregar={recarregar} />
@@ -1805,6 +2378,14 @@ function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair }) {
       </div>
 
       {resumo && <FolhaResumo dados={dados} hoje={hoje} aoFechar={() => setResumo(false)} />}
+
+      {vejoGuardado && (
+        <div role="status" style={{ position: "fixed", left: 0, right: 0, bottom: 16, textAlign: "center", pointerEvents: "none" }}>
+          <span className="inline-block rounded-full border border-contorno bg-sup px-3 py-1 text-[12px] text-turquesa">
+            ✓ Guardado
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -1839,23 +2420,14 @@ function Arranque({ aoComecar }) {
       <div className="mt-4 text-[22px] font-semibold leading-tight text-texto">
         Os trabalhos de casa<br />sem guerra
       </div>
-      <div className="mt-6 space-y-4 text-[14px] leading-relaxed text-texto">
-        <p>
-          Isto não serve para fazer os trabalhos todos. Serve para a{" "}
-          <span className="font-semibold">parte difícil</span> — a que se adia — ter uma hora para
-          começar e um fim marcado.
-        </p>
-        <p>
-          O que se ganha é por <span className="font-semibold">começar e parar</span>, nunca por
-          acabar. Uma criança que não acabou porque o exercício era difícil ganha o carimbo na mesma.
-        </p>
-        <p>
-          Fica no telemóvel de um adulto, mas <span className="font-semibold">quem toca é a criança</span>.
-          Nada é enviado a ninguém e não há notificações.
-        </p>
-        <p className="text-sec">
-          Juntem a app ao ecrã principal do telemóvel — é assim que os dados ficam seguros.
-        </p>
+      <div className="mt-2 text-[14px] text-sec">
+        Leiam isto uma vez, antes de a criança usar. Leva dois minutos.
+      </div>
+      <div className="mt-5"><ExplicacaoAdultos /></div>
+      <div className="mt-5 rounded-xl bg-sup2 px-3 py-3 text-[13px] leading-relaxed text-texto">
+        <span className="font-semibold">Fica no telemóvel de um adulto, mas quem toca é a criança.</span>{" "}
+        Antes do primeiro dia, mostrem-lhe «Como funciona» (aparece quando toca em «Começar»).
+        Juntem a app ao ecrã principal do telemóvel — é assim que os dados ficam seguros.
       </div>
       <div className="mt-7">
         <Campo etiqueta="Um código de quatro algarismos para a área dos adultos"
@@ -1871,8 +2443,11 @@ function Arranque({ aoComecar }) {
 
 function App() {
   const [dados, setDados] = useState(null);
+  const [guardadoEm, setGuardadoEm] = useState(0);
   const [vista, setVista] = useState("crianca");
   const [aSessao, setASessao] = useState(false);
+  /* «Como funciona», para a criança: null | "ver" | "antes" (antes da primeira sessão) */
+  const [ajuda, setAjuda] = useState(null);
   const hoje = hojeLogico();
 
   useEffect(() => {
@@ -1886,6 +2461,7 @@ function App() {
 
   function atualizar(mutador) {
     setDados((anterior) => { const d = { ...anterior }; mutador(d); escreverArquivo(d); return d; });
+    setGuardadoEm(Date.now());
   }
   async function recarregar() { setDados(await lerArquivo()); }
 
@@ -1899,11 +2475,20 @@ function App() {
     }} />;
   }
   if (aSessao) {
-    return <Sessao dados={dados} data={hoje} atualizar={atualizar} aoSair={() => setASessao(false)} />;
+    return <><style>{ESTILO}</style><Sessao dados={dados} data={hoje} atualizar={atualizar} aoSair={() => setASessao(false)} /></>;
+  }
+  if (ajuda) {
+    return <ComoFunciona aoFechar={(percebi) => {
+      if (percebi) atualizar((d) => { d.config = { ...d.config, comoFuncionaVisto: true }; });
+      const antes = ajuda === "antes";
+      setAjuda(null);
+      if (percebi && antes) setASessao(true);
+    }} />;
   }
 
   return (
     <div className="min-h-[100dvh] bg-fundo">
+      <style>{ESTILO}</style>
       <header className="border-b border-contorno bg-sup">
         <div className="mx-auto flex max-w-[520px] items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
@@ -1915,7 +2500,9 @@ function App() {
 
       <main className="mx-auto max-w-[520px]">
         {vista === "crianca" && (
-          <VistaCrianca dados={dados} data={hoje} aoComecar={() => setASessao(true)}
+          <VistaCrianca dados={dados} data={hoje}
+                        aoComecar={() => (dados.config.comoFuncionaVisto ? setASessao(true) : setAjuda("antes"))}
+                        aoComoFunciona={() => setAjuda("ver")}
                         aoAdultos={() => setVista("porta")} />
         )}
         {vista === "porta" && (
@@ -1923,7 +2510,7 @@ function App() {
                  aoSair={() => setVista("crianca")} />
         )}
         {vista === "adultos" && (
-          <VistaAdultos dados={dados} hoje={hoje} atualizar={atualizar}
+          <VistaAdultos dados={dados} hoje={hoje} atualizar={atualizar} guardadoEm={guardadoEm}
                         recarregar={recarregar} aoSair={() => setVista("crianca")} />
         )}
       </main>

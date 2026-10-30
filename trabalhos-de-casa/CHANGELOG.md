@@ -1,5 +1,53 @@
 # Registo de alterações — Os trabalhos de casa sem guerra
 
+## 1.3 — 30 de outubro de 2026
+
+Mudança de desenho nos carimbos e no prémio. **A pasta, o endereço e os dados guardados não mudam:
+quem já tem a app instalada continua a usá-la sem configurar nada, e as sessões antigas mantêm-se.**
+
+- **O carimbo passa a ser do bloco, não do dia.** Cada bloco dá um carimbo no fim, por ter começado
+  e parado — nunca por acabar. Cada trabalho «com adulto ao pé» pode ter 1 a 3 partes e cada parte é
+  um bloco. Há um **cartão do dia** com um lugar por bloco planeado.
+- **Pergunta no fim de cada bloco:** «acabei esta parte» ou «preciso de mais tempo» (e, se quiser,
+  porquê). É opcional, vem depois do carimbo e não muda nada. Substitui a pergunta «acabaste tudo?»
+  do fim do dia nas sessões novas.
+- **Dois níveis.** Nível 1 (o de partida): o prémio abre com um mínimo de blocos começados e fechados
+  (por omissão, metade dos previstos; ou um número fixo dos pais), e a criança pode parar aí
+  («já chega por hoje»). Nível 2: o prémio abre quando se fazem todos os blocos planeados. O nível 2
+  está fechado até a criança ver «Como funciona»; os pais ligam-no, e a app só sugere, depois de 5
+  sessões com prémio no nível 1.
+- **O cartão grande conta um carimbo por dia com prémio**, não um por bloco.
+- **Prémio revelado com festa.** O prémio chega fechado, a criança toca e ele abre com uma chuva de
+  festa (três conjuntos, que rodam). As cartas dos últimos dias não se repetem, nem logo a seguir a o
+  baralho recomeçar. Com «reduzir movimento» ligado no aparelho, não há animação.
+- **«Como funciona» para a criança**, com um treino de um minuto (sem tempo e sem avaliação): aparece
+  antes da primeira sessão e fica sempre acessível. Os adultos têm o seu no primeiro ecrã, mais claro
+  e passo a passo, e na área dos adultos.
+- **Antes de começar, a criança vê quantos blocos são precisos para abrir o prémio.**
+- Se se sai a meio, os blocos já fechados mantêm o carimbo e retoma-se no seguinte.
+- **Resumo:** nova secção «Blocos e prémio» (blocos começados e fechados de blocos planeados, nível,
+  prémios abertos, respostas por bloco, disciplinas onde pediu mais tempo — sempre com denominador e
+  sem percentagens). «O que ficou por acabar» só conta sessões com resposta.
+- Corrigida a frase do ecrã da criança («Cartão cheio, super prémio» aparecia com o cartão vazio).
+- O botão «Já acabei este» chama-se agora «Parar este bloco».
+- **Sem recompilar o CSS.** Só o bloco da app mudou; as animações vão no próprio bloco.
+
+---
+
+## 1.2.1 — 30 de outubro de 2026
+
+- **O ecrã dos trabalhos de hoje tem agora uma tabela.** Escolhe-se a disciplina, escreve-se o que é
+  (uma cópia, a ficha da página 12…) e junta-se; a disciplina fica escolhida, porque pode haver várias
+  coisas na mesma. No fundo, uma tabela mostra tudo o que há para fazer, uma linha por coisa, e é lá
+  que se marca quem faz: «faço por mim» ou «com adulto ao pé». Substitui os três blocos separados da 1.2;
+  a lógica é a mesma (só as coisas «com adulto ao pé» fazem a sessão) e as sessões guardadas continuam válidas.
+- **«O que é» passa a ser obrigatório ao juntar**, com um aviso que diz o que falta. O texto escrito já
+  não se corta em ecrã estreito.
+- **«Guardado» visível** na área dos adultos depois de cada alteração. A app já guardava tudo sozinha;
+  faltava o sinal.
+
+---
+
 ## 1.2 — 30 de outubro de 2026
 
 Revisão geral depois de uma primeira experiência de uso. **A pasta, o endereço e os dados guardados
