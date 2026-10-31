@@ -1,5 +1,5 @@
 /* ===========================================================================
-   OS TRABALHOS DE CASA SEM GUERRA — versão 1.3
+   OS TRABALHOS DE CASA SEM GUERRA — versão 1.4
    Ricardina Correia · Psicologia Pediátrica
 
    Pensada para os 6 aos 12 anos (a idade aceita dos 5 aos 14). Vive no telemóvel
@@ -16,7 +16,7 @@
 
 const { useState, useEffect, useRef, useMemo } = React;
 
-const VERSAO = "1.3";
+const VERSAO = "1.4";
 const CHAVE = "trabalhos-de-casa:v1";
 
 /* --------------------------------------------------------------------------
@@ -304,6 +304,14 @@ function estadoInicial() {
          Nível 2: abre quando se fazem todos os blocos planeados. Quem muda de nível
          são os pais, depois de a criança ver «Como funciona». */
       nivel: 1,
+      /* Nível 3: depois dos blocos, o adulto assinala no PAPEL o que há para corrigir
+         e a criança faz um bloco de correção. A app não sabe o que está certo nem
+         quantas correções há: só estrutura o bloco e a recuperação. Abre-se depois de
+         a criança ver «A correção», e só os pais o ligam. */
+      blocoCorrecao: 10,
+      /* conferência antes de entregar: desligada por omissão (pode alimentar
+         auto-observação excessiva) */
+      conferir: false, correcaoVista: false,
       /* 0 = automático: metade dos blocos previstos, no mínimo 1 */
       minimoBlocos: 0,
       comoFuncionaVisto: false,
@@ -354,9 +362,20 @@ function minimoDe(cfg, planeados) {
 /* Quantos blocos fecham o prémio numa sessão (o nível e o mínimo ficam guardados
    nela quando arranca: mudar o nível depois não reescreve o passado). */
 function alvoDaSessao(s) {
-  return s.nivel === 2 ? (s.planeados || 0) : (s.minimo || 0);
+  return (s.nivel === 2 || s.nivel === 3) ? (s.planeados || 0) : (s.minimo || 0);
 }
 const SESSOES_PARA_SUGERIR_NIVEL_2 = 5;
+
+/* o que o ecrã diz à criança sobre quando abre o prémio */
+function textoPremio(cfg, n) {
+  if (cfg.nivel === 2 || cfg.nivel === 3) {
+    const extra = cfg.nivel === 3 ? " e a correção, se houver" : "";
+    return n === 1 ? `O prémio abre quando fizeres este bloco${extra}.`
+                   : `O prémio abre quando fizeres os ${n} blocos${extra}.`;
+  }
+  const m = minimoDe(cfg, n);
+  return m === 1 ? "O prémio abre depois de 1 bloco." : `O prémio abre depois de ${m} blocos.`;
+}
 
 function sessaoVazia() {
   return { tpcs: [], comApp: [], abertaEm: null, inicioEm: null, previsao: null,
@@ -619,6 +638,15 @@ function Sessao({ dados, data, atualizar, aoSair }) {
   /* um bloco por parte de cada trabalho com adulto */
   const lista = blocosDe(tpcs);
   const feitos = s.feitos || [];
+  /* nível 3: o bloco de correção acrescenta-se depois de o adulto assinalar */
+  const corr = s.correcao && (s.correcao.itens || []).length ? s.correcao : null;
+  const listaT = corr ? [...lista, { chave: "correcao", tipo: "correcao", disciplinaId: null,
+                                     texto: "", parte: 1, de: 1 }] : lista;
+  const duracao = (b) => (b && b.tipo === "correcao" ? (cfg.blocoCorrecao || 10) : cfg.bloco);
+  const [conf, setConf] = useState([]);
+  const [selCorr, setSelCorr] = useState([]);
+  const [treinoRecup, setTreinoRecup] = useState([]);
+  const resto = useRef(0);
 
   function gravar(campos) {
     atualizar((d) => {
@@ -646,16 +674,16 @@ function Sessao({ dados, data, atualizar, aoSair }) {
         } else {
           setBloco((b) => b + 1);
           setPrimeiraFeita(false);
-          setPasso("bloco"); arrancarRelogio(dados.config.bloco);
+          setPasso("bloco"); arrancarRelogio(duracao(listaT[bloco + 1]));
         }
       }
     }, 1000);
     return () => clearInterval(t);
-  }, [passo, bloco, lista.length]);
+  }, [passo, bloco, listaT.length]);
 
   /* Fecha o bloco: regista-o (começou e parou) e mostra o carimbo. */
   function fecharBloco() {
-    const b = lista[bloco];
+    const b = listaT[bloco];
     if (b) {
       atualizar((d) => {
         const ses = sessaoDe(d, data);
@@ -663,7 +691,8 @@ function Sessao({ dados, data, atualizar, aoSair }) {
         if (ja.some((x) => x.chave === b.chave)) return;
         d.sessoes = { ...d.sessoes, [data]: { ...ses, blocoAtual: bloco + 1,
           feitos: [...ja, { chave: b.chave, tpcId: b.tpcId, disciplinaId: b.disciplinaId,
-                            parte: b.parte, de: b.de, resposta: null, porque: null }] } };
+                            parte: b.parte, de: b.de, resposta: null, porque: null,
+                            ...(b.tipo ? { tipo: b.tipo, pausasCurtas: (ses.correcao && ses.correcao.pausas) || 0 } : {}) }] } };
       });
     }
     setPasso("carimbo");
@@ -679,9 +708,29 @@ function Sessao({ dados, data, atualizar, aoSair }) {
     });
   }
   function seguir() {
-    if (bloco + 1 >= lista.length) terminar();
+    const b = listaT[bloco];
+    const ultimo = bloco + 1 >= listaT.length;
+    /* nível 3: acabados os blocos de trabalho, entrega-se ao adulto */
+    if (ultimo && s.nivel === 3 && b && !b.tipo) { setPasso(cfg.conferir ? "conferir" : "entrega"); return; }
+    if (ultimo) terminar();
     else { setPasso("pausa"); arrancarRelogio(cfg.pausa); }
   }
+  /* o adulto assinalou correções: acrescenta-se um bloco de correção */
+  function iniciarCorrecao() {
+    if (!selCorr.length) return;
+    const total = lista.length + 1;
+    gravar({ correcao: { itens: selCorr, pausas: 0 }, planeados: total, blocos: total, semCorrecoes: false });
+    setBloco(lista.length); setPrimeiraFeita(false); setPasso("bloco"); arrancarRelogio(cfg.blocoCorrecao || 10);
+  }
+  function semCorrecoes() { gravar({ semCorrecoes: true }); terminar(); }
+  /* «preciso de uma pausa curta» no bloco de correção: não custa o carimbo e o
+     tempo que faltava fica guardado */
+  function recuperar() {
+    resto.current = Math.max(restam, 30);
+    gravar({ correcao: { ...(s.correcao || {}), pausas: ((s.correcao || {}).pausas || 0) + 1 } });
+    setTreinoRecup([]); setPasso("recup");
+  }
+  function voltarDaRecuperacao() { arrancarRelogio(resto.current / 60); setPasso("bloco"); }
 
   function arrancarRelogio(minutos) {
     fim.current = Date.now() + minutos * 60000;
@@ -739,9 +788,9 @@ function Sessao({ dados, data, atualizar, aoSair }) {
 
   function comecar(previsao) {
     const agora = Date.now();
-    const planeados = lista.length;
+    const planeados = listaT.length;
     /* se saiu a meio e voltou, os blocos já fechados contam e retoma-se no seguinte */
-    const jaFeitos = (s.feitos || []).filter((x) => lista.some((b) => b.chave === x.chave));
+    const jaFeitos = (s.feitos || []).filter((x) => listaT.some((b) => b.chave === x.chave));
     /* o tempo até começar conta desde o PRIMEIRO arranque do dia: sair a meio e
        voltar mais tarde não o empurra para a frente */
     gravar({ tpcs, comApp: escolhidos.map((t) => t.id), previsao,
@@ -749,11 +798,15 @@ function Sessao({ dados, data, atualizar, aoSair }) {
              ...(s.inicioEm ? {} : { horaCombinada: horaDoDia(dados, data) }),
              blocoMin: cfg.bloco, pausaMin: cfg.pausa,
              /* o nível e o mínimo ficam na sessão: mudá-los depois não reescreve o passado */
-             nivel: cfg.nivel === 2 ? 2 : 1, minimo: minimoDe(cfg, planeados), planeados,
+             nivel: [1, 2, 3].includes(cfg.nivel) ? cfg.nivel : 1, minimo: minimoDe(cfg, planeados), planeados,
              feitos: jaFeitos, blocos: planeados, blocoAtual: jaFeitos.length });
-    const primeiro = lista.findIndex((b) => !jaFeitos.some((x) => x.chave === b.chave));
-    if (primeiro === -1) { terminar(); return; }
-    setBloco(primeiro); setPrimeiraFeita(false); setPasso("bloco"); arrancarRelogio(cfg.bloco);
+    const primeiro = listaT.findIndex((b) => !jaFeitos.some((x) => x.chave === b.chave));
+    if (primeiro === -1) {
+      if (cfg.nivel === 3 && !s.correcao && !s.semCorrecoes) setPasso(cfg.conferir ? "conferir" : "entrega");
+      else terminar();
+      return;
+    }
+    setBloco(primeiro); setPrimeiraFeita(false); setPasso("bloco"); arrancarRelogio(duracao(listaT[primeiro]));
   }
 
   function terminar() {
@@ -927,12 +980,7 @@ function Sessao({ dados, data, atualizar, aoSair }) {
         {lista.length > 0 && (
           <div className="mt-3 rounded-xl bg-sup2 px-3 py-2.5 text-[13px] leading-relaxed text-texto">
             Hoje: <span className="font-semibold">{lista.length} {lista.length === 1 ? "bloco" : "blocos"}</span>.
-            {" "}{cfg.nivel === 2
-              ? (lista.length === 1 ? "O prémio abre quando fizeres este bloco."
-                                    : `O prémio abre quando fizeres os ${lista.length} blocos.`)
-              : (minimoDe(cfg, lista.length) === 1
-                  ? "O prémio abre depois de 1 bloco."
-                  : `O prémio abre depois de ${minimoDe(cfg, lista.length)} blocos.`)}
+            {" "}{textoPremio(cfg, lista.length)}
           </div>
         )}
 
@@ -999,12 +1047,7 @@ function Sessao({ dados, data, atualizar, aoSair }) {
               </>}
         </div>
         <div className="mt-2 text-center text-[13px] text-texto">
-          {cfg.nivel === 2
-            ? (lista.length === 1 ? "O prémio abre quando fizeres este bloco."
-                                  : `O prémio abre quando fizeres os ${lista.length} blocos.`)
-            : (minimoDe(cfg, lista.length) === 1
-                ? "O prémio abre depois de 1 bloco."
-                : `O prémio abre depois de ${minimoDe(cfg, lista.length)} blocos.`)}
+          {textoPremio(cfg, lista.length)}
         </div>
         <div className="mt-6 flex gap-3">
           {[["acaba", "👍", "Acho que sim"], ["nao", "🤔", "Não sei"]].map(([v, e, t]) => (
@@ -1023,15 +1066,16 @@ function Sessao({ dados, data, atualizar, aoSair }) {
   }
 
   if (passo === "bloco") {
-    const t = lista[bloco];
+    const t = listaT[bloco];
+    const ehCorrecao = !!(t && t.tipo === "correcao");
     const d = t ? disciplinaPorId(dados, t.disciplinaId) : null;
-    const cor = d ? d.cor : TIJOLO;
+    const cor = ehCorrecao ? "#7B5BD6" : (d ? d.cor : TIJOLO);
     return (
       <div className="fixed inset-0 z-50 flex flex-col bg-fundo">
         <div className="flex items-center justify-between px-4 pt-4">
           <button className="px-2 py-1 text-[13px] text-rot" onClick={aoSair}>Sair</button>
           <div className="text-[12px] text-sec">
-            {lista.length > 1 ? `Bloco ${bloco + 1} de ${lista.length}` : "A trabalhar"}
+            {listaT.length > 1 ? `Bloco ${bloco + 1} de ${listaT.length}` : "A trabalhar"}
           </div>
           <span className="w-10" />
         </div>
@@ -1039,14 +1083,23 @@ function Sessao({ dados, data, atualizar, aoSair }) {
         <div className="flex flex-1 flex-col items-center justify-center gap-6 px-8">
           <Ponto cor={cor} className="h-4 w-4" />
           <div className="text-center">
-            <div className="text-[26px] font-semibold text-texto">{d ? d.nome : "Trabalho"}</div>
+            <div className="text-[26px] font-semibold text-texto">{ehCorrecao ? "A correção" : (d ? d.nome : "Trabalho")}</div>
+            {ehCorrecao && (
+              <div className="mt-1 text-[15px] text-sec">
+                Corrige o que o adulto assinalou no papel.
+                <div className="mt-2 text-[13px] text-rot" style={{ overflowWrap: "anywhere" }}>
+                  {tpcs.filter((x) => (corr.itens || []).includes(x.id))
+                        .map((x) => { const dd = disciplinaPorId(dados, x.disciplinaId); return (dd ? dd.nome : "—") + (x.texto ? " · " + x.texto : ""); }).join("  |  ")}
+                </div>
+              </div>
+            )}
             {t && t.texto && <div className="mt-1 text-[15px] text-sec" style={{ overflowWrap: "anywhere" }}>{t.texto}</div>}
             {t && t.de > 1 && <div className="mt-1 text-[13px] text-rot">Parte {t.parte} de {t.de}</div>}
           </div>
           {dados.config.mostrarBarra && !cfg.esconderTempo && (
-            <div className="w-full max-w-[320px]"><Barra fracao={restam / (dados.config.bloco * 60)} cor={cor} /></div>
+            <div className="w-full max-w-[320px]"><Barra fracao={restam / (duracao(t) * 60)} cor={cor} /></div>
           )}
-          {cfg.primeiraAcao && (
+          {cfg.primeiraAcao && !ehCorrecao && (
             <button onClick={() => setPrimeiraFeita(true)}
               className="w-full max-w-[320px] rounded-2xl border border-contorno bg-sup px-4 py-4 text-center transicao active:bg-sup2">
               <div className="text-[11px] uppercase tracking-[0.18em] text-rot">Para começar</div>
@@ -1062,6 +1115,9 @@ function Sessao({ dados, data, atualizar, aoSair }) {
           <Botao tom="forte" className="w-full" onClick={() => { fim.current = Date.now(); setRestam(0); }}>
             Parar este bloco
           </Botao>
+          {ehCorrecao && (
+            <Botao className="mt-2 w-full" onClick={recuperar}>Preciso de uma pausa curta</Botao>
+          )}
           <div className="mt-3 text-center text-[12px] text-rot">
             Quando o tempo acabar, o bloco acaba — mesmo que a parte não esteja acabada.
           </div>
@@ -1076,32 +1132,34 @@ function Sessao({ dados, data, atualizar, aoSair }) {
     const ult = feitos[feitos.length - 1] || {};
     const alvo = alvoDaSessao(s);
     const faltam = Math.max(0, alvo - feitos.length);
-    const ultimo = bloco + 1 >= lista.length;
-    const podeParar = !ultimo && s.nivel !== 2 && feitos.length >= alvo;
+    const ultimo = bloco + 1 >= listaT.length;
+    const total = Math.max(s.planeados || listaT.length, feitos.length);
+    const podeParar = !ultimo && (s.nivel || 1) === 1 && feitos.length >= alvo;
+    const aEntregar = ultimo && s.nivel === 3 && !ult.tipo;
     const dd = disciplinaPorId(dados, ult.disciplinaId);
     return (
       <Envelope aoSair={aoSair} titulo="Carimbo">
         <div className="text-center">
           <div className="text-[26px] font-semibold text-texto">Ganhaste um carimbo.</div>
           <div className="mt-1 text-[14px] text-sec">
-            Começaste e paraste{dd ? ` em ${dd.nome}` : ""}. É isso que conta.
+            {ult.tipo ? "Começaste e paraste a correção." : `Começaste e paraste${dd ? ` em ${dd.nome}` : ""}.`} É isso que conta.
           </div>
         </div>
         <div className="mx-auto mt-5 max-w-[280px]">
           <CartaoCarimbos carimbos={feitos.map((f) => ({ disciplinaId: f.disciplinaId, aHoras: false }))}
-                          total={Math.max(lista.length, feitos.length)} dados={dados} animarUltimo />
+                          total={total} dados={dados} animarUltimo />
         </div>
         <div className="mt-2 text-center text-[13px] text-sec">
-          {feitos.length} de {Math.max(lista.length, feitos.length)} {lista.length === 1 ? "bloco" : "blocos"}
+          {feitos.length} de {total} {total === 1 ? "bloco" : "blocos"}
           {faltam > 0
             ? ` · faltam ${faltam} para abrir o prémio`
-            : " · já podes abrir o prémio de hoje"}
+            : aEntregar ? " · falta entregar ao adulto" : " · já podes abrir o prémio de hoje"}
         </div>
 
         <div className="mt-7">
-          <div className="text-center text-[17px] font-semibold text-texto">Como correu esta parte?</div>
+          <div className="text-center text-[17px] font-semibold text-texto">{ult.tipo ? "Como correu a correção?" : "Como correu esta parte?"}</div>
           <div className="mt-3 space-y-2">
-            {[["acabei", "Acabei esta parte"], ["mais", "Preciso de mais tempo"]].map(([v, t]) => (
+            {[["acabei", ult.tipo ? "Acabei a correção" : "Acabei esta parte"], ["mais", "Preciso de mais tempo"]].map(([v, t]) => (
               <button key={v} onClick={() => responderBloco({ resposta: ult.resposta === v ? null : v,
                                                               porque: v === "mais" && ult.resposta !== v ? ult.porque : null })}
                 className={"w-full rounded-xl border px-4 py-3 text-[15px] transicao " +
@@ -1116,7 +1174,7 @@ function Sessao({ dados, data, atualizar, aoSair }) {
             <div className="mt-4">
               <div className="text-center text-[13px] text-sec">Se quiseres, diz porquê:</div>
               <div className="mt-2 flex flex-wrap justify-center gap-1.5">
-                {PORQUES.map((p) => (
+                {PORQUES.filter((p) => ult.tipo || p.id !== "corrigir").map((p) => (
                   <button key={p.id} onClick={() => responderBloco({ porque: ult.porque === p.id ? null : p.id })}
                     className={"rounded-full border px-3 py-1.5 text-[13px] transicao " +
                       (ult.porque === p.id ? "border-transparent text-white" : "border-contorno bg-sup text-texto")}
@@ -1128,7 +1186,7 @@ function Sessao({ dados, data, atualizar, aoSair }) {
         </div>
 
         <Botao tom="forte" className="mt-7 w-full" onClick={seguir}>
-          {ultimo ? "Abrir o prémio de hoje" : "Continuar, depois da pausa"}
+          {aEntregar ? "Continuar: entregar ao adulto" : ultimo ? "Abrir o prémio de hoje" : "Continuar, depois da pausa"}
         </Botao>
         {podeParar && (
           <Botao className="mt-2 w-full" onClick={terminar}>Já chega por hoje — abrir o prémio</Botao>
@@ -1171,6 +1229,109 @@ function Sessao({ dados, data, atualizar, aoSair }) {
     );
   }
 
+  /* ---------- nível 3: conferir, entregar, assinalar, recuperar ---------- */
+  if (passo === "conferir") {
+    const PASSOS = ["Reli o que escrevi", "Comparei com o que era para fazer", "Pus uma marca onde fiquei com dúvida"];
+    return (
+      <Envelope aoSair={aoSair} titulo="Antes de entregar">
+        <div className="text-[15px] leading-relaxed text-sec">
+          Se quiseres, antes de entregar ao adulto. Isto não conta para nada: é só para ti.
+        </div>
+        <div className="mt-4 space-y-1.5">
+          {PASSOS.map((m, i) => {
+            const feito = conf.includes(i);
+            return (
+              <button key={i} onClick={() => setConf((l) => feito ? l.filter((x) => x !== i) : [...l, i])}
+                className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transicao active:bg-sup2">
+                <span className={"flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 text-[13px] text-white transicao " +
+                  (feito ? "border-transparent" : "border-contorno")}
+                  style={feito ? { background: TIJOLO } : {}}>{feito ? "✓" : ""}</span>
+                <span className={"text-[15px] " + (feito ? "text-rot line-through" : "text-texto")}>{m}</span>
+              </button>
+            );
+          })}
+        </div>
+        <Botao tom="forte" className="mt-6 w-full" onClick={() => setPasso("entrega")}>Entregar ao adulto</Botao>
+      </Envelope>
+    );
+  }
+
+  if (passo === "entrega") {
+    return (
+      <Envelope aoSair={aoSair} titulo="Entregar ao adulto">
+        <div className="text-center text-[22px] font-semibold text-texto">Agora o adulto olha.</div>
+        <div className="mt-3 text-[15px] leading-relaxed text-sec">
+          O adulto vê o que fizeste e assinala <span className="font-semibold text-texto">no papel</span> o
+          que há para corrigir. Assinalar não é um castigo: é só uma marca. A app não sabe o que está
+          certo ou errado.
+        </div>
+        <Botao tom="forte" className="mt-6 w-full" onClick={() => { setSelCorr([]); setPasso("correcoes"); }}>
+          O adulto já assinalou: há correções
+        </Botao>
+        <Botao className="mt-2 w-full" onClick={semCorrecoes}>Não há nada a corrigir</Botao>
+      </Envelope>
+    );
+  }
+
+  if (passo === "correcoes") {
+    return (
+      <Envelope aoSair={aoSair} titulo="O que tem correções">
+        <div className="text-[15px] leading-relaxed text-sec">
+          Toca nos trabalhos que têm marcas no papel. Vão todos para o mesmo bloco de correção.
+        </div>
+        <div className="mt-4 space-y-2">
+          {tpcs.map((t) => {
+            const d = disciplinaPorId(dados, t.disciplinaId);
+            const ligado = selCorr.includes(t.id);
+            return (
+              <button key={t.id} onClick={() => setSelCorr((l) => ligado ? l.filter((x) => x !== t.id) : [...l, t.id])}
+                className="flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transicao"
+                style={ligado ? { borderColor: TIJOLO, background: TIJOLO + "12" } : { borderColor: "#E2E7EF", background: "#fff" }}>
+                <span className={"flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 text-[13px] text-white " +
+                  (ligado ? "border-transparent" : "border-contorno")}
+                  style={ligado ? { background: TIJOLO } : {}}>{ligado ? "✓" : ""}</span>
+                <span className="min-w-0 flex-1" style={{ overflowWrap: "anywhere" }}>
+                  <span className="block text-[14px] font-medium text-texto">{d ? d.nome : "—"}</span>
+                  {t.texto && <span className="block text-[13px] text-sec">{t.texto}</span>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <Botao tom="forte" className={"mt-6 w-full " + (selCorr.length ? "" : "opacity-40")}
+               onClick={iniciarCorrecao}>Corrigir agora</Botao>
+        {!selCorr.length && <div className="mt-2 text-center text-[12px] text-rot">Escolhe pelo menos um trabalho.</div>}
+        <button className="mt-3 block w-full py-2 text-center text-[13px] text-sec" onClick={() => setPasso("entrega")}>Voltar</button>
+      </Envelope>
+    );
+  }
+
+  if (passo === "recup") {
+    const PASSOS = ["Reparei que me custa", "Respirei devagar três vezes", "Escolhi uma só coisa para corrigir"];
+    return (
+      <Envelope aoSair={aoSair} titulo="Uma pausa curta">
+        <div className="text-[15px] leading-relaxed text-sec">
+          É normal custar. Faz isto ao teu ritmo. Não custa o carimbo.
+        </div>
+        <div className="mt-4 space-y-1.5">
+          {PASSOS.map((m, i) => {
+            const feito = treinoRecup.includes(i);
+            return (
+              <button key={i} onClick={() => setTreinoRecup((l) => feito ? l.filter((x) => x !== i) : [...l, i])}
+                className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transicao active:bg-sup2">
+                <span className={"flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 text-[13px] text-white transicao " +
+                  (feito ? "border-transparent" : "border-contorno")}
+                  style={feito ? { background: TIJOLO } : {}}>{feito ? "✓" : ""}</span>
+                <span className={"text-[15px] " + (feito ? "text-rot line-through" : "text-texto")}>{m}</span>
+              </button>
+            );
+          })}
+        </div>
+        <Botao tom="forte" className="mt-6 w-full" onClick={voltarDaRecuperacao}>Voltar à correção</Botao>
+      </Envelope>
+    );
+  }
+
   return <Fim dados={dados} data={data} atualizar={atualizar} aoSair={aoSair} />;
 }
 
@@ -1197,6 +1358,7 @@ const PORQUES = [
   { id: "dificil", t: "Era difícil" },
   { id: "muito", t: "Era muito" },
   { id: "comecar", t: "Custou-me começar" },
+  { id: "corrigir", t: "Custou-me corrigir" },   // só no bloco de correção
 ];
 
 function Carta({ carta, grande, podeTrocar, aoTrocar, cor, semMargem }) {
@@ -1469,9 +1631,68 @@ function ComoFunciona({ aoFechar }) {
 }
 
 /* --------------------------------------------------------------------------
+   A CORREÇÃO — para a criança (nível 3)
+   Momento de treino antes do nível 3: como se recebe uma correção sem se
+   desorganizar. Descreve comportamentos; ninguém é avaliado por o ver.
+   -------------------------------------------------------------------------- */
+const PASSOS_CORRECAO = [
+  { t: "Depois de fazeres, alguém olha",
+    c: "Quando acabas os blocos, o adulto olha para o que fizeste e assinala no papel o que há para corrigir. Corrigir faz parte de qualquer trabalho, para toda a gente." },
+  { t: "Assinalar não é um castigo",
+    c: "O adulto só põe uma marca. Não está a dizer que estás mal. E a app não sabe o que está certo ou errado: quem assinala é o adulto, no papel." },
+  { t: "Se custar", treino: true,
+    c: "É normal custar. Quando custar, podes tocar em «Preciso de uma pausa curta». Experimenta agora, sem tempo e sem ninguém a avaliar:" },
+  { t: "O carimbo da correção",
+    c: "A correção é um bloco como os outros, mais curto. Ganhas o carimbo por teres começado e parado, não por teres corrigido tudo. Se precisares de mais tempo, está bem." },
+];
+const TREINO_RECUP = ["Reparei que me custa", "Respirei devagar três vezes", "Escolhi uma só coisa para corrigir"];
+
+function ComoCorrigir({ aoFechar }) {
+  const [i, setI] = useState(0);
+  const [feitas, setFeitas] = useState([]);
+  const p = PASSOS_CORRECAO[i];
+  const ultimo = i === PASSOS_CORRECAO.length - 1;
+  return (
+    <Envelope aoSair={() => aoFechar(false)} titulo="A correção">
+      <div className="flex justify-center gap-1.5">
+        {PASSOS_CORRECAO.map((_, k) => (
+          <span key={k} className="h-2 w-2 rounded-full" style={{ background: k === i ? TIJOLO : "#E2E7EF" }} />
+        ))}
+      </div>
+      <div className="mt-6 text-center text-[11px] uppercase tracking-[0.18em] text-rot">{i + 1} de {PASSOS_CORRECAO.length}</div>
+      <div className="mt-2 text-center text-[22px] font-semibold text-texto">{p.t}</div>
+      <div className="mt-3 text-center text-[16px] leading-relaxed text-texto">{p.c}</div>
+      {p.treino && (
+        <div className="mt-4 space-y-1.5">
+          {TREINO_RECUP.map((m, k) => {
+            const feito = feitas.includes(k);
+            return (
+              <button key={k} onClick={() => setFeitas((l) => feito ? l.filter((x) => x !== k) : [...l, k])}
+                className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transicao active:bg-sup2">
+                <span className={"flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 text-[13px] text-white transicao " +
+                  (feito ? "border-transparent" : "border-contorno")}
+                  style={feito ? { background: TIJOLO } : {}}>{feito ? "✓" : ""}</span>
+                <span className={"text-[15px] " + (feito ? "text-rot line-through" : "text-texto")}>{m}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div className="mt-8 flex gap-3">
+        {i > 0 && <Botao className="flex-1" onClick={() => setI(i - 1)}>Anterior</Botao>}
+        {ultimo
+          ? <Botao tom="forte" className="flex-1" onClick={() => aoFechar(true)}>Percebi</Botao>
+          : <Botao tom="forte" className="flex-1" onClick={() => setI(i + 1)}>Seguinte</Botao>}
+      </div>
+      <Assinatura className="mt-8" />
+    </Envelope>
+  );
+}
+
+/* --------------------------------------------------------------------------
    VISTA DA CRIANÇA
    -------------------------------------------------------------------------- */
-function VistaCrianca({ dados, data, aoComecar, aoAdultos, aoComoFunciona }) {
+function VistaCrianca({ dados, data, aoComecar, aoAdultos, aoComoFunciona, aoCorrecao }) {
   const s = sessaoDe(dados, data);
   const cartao = dados.cartao || [];
   const feito = s.terminou;
@@ -1504,6 +1725,9 @@ function VistaCrianca({ dados, data, aoComecar, aoAdultos, aoComoFunciona }) {
       <button onClick={aoComoFunciona} className="mt-3 block w-full py-1.5 text-center text-[13px] text-sec">
         Como funciona
       </button>
+      {dados.config.nivel === 3 && (
+        <button onClick={aoCorrecao} className="block w-full py-1 text-center text-[13px] text-sec">A correção</button>
+      )}
 
       {s.planeados > 0 && (
         <div className="mt-5">
@@ -1632,11 +1856,13 @@ function gerarResumo(dados, hoje) {
       const S = (d) => dados.sessoes[d];
       const planeados = comBlocos.reduce((n, d) => n + (S(d).planeados || 0), 0);
       const fechados = comBlocos.reduce((n, d) => n + S(d).feitos.length, 0);
-      const n1 = comBlocos.filter((d) => S(d).nivel !== 2).length, n2 = comBlocos.length - n1;
+      const n2 = comBlocos.filter((d) => S(d).nivel === 2).length;
+      const n3 = comBlocos.filter((d) => S(d).nivel === 3).length;
+      const n1 = comBlocos.length - n2 - n3;
       const premios = comBlocos.filter((d) => S(d).premio === true).length;
       L.push("BLOCOS E PRÉMIO");
       L.push(`Em ${comBlocos.length} ${comBlocos.length === 1 ? "sessão" : "sessões"} com blocos registados, a criança começou e fechou ${fechados} de ${planeados} blocos planeados.`);
-      L.push(`Nível 1 (mínimo de blocos): ${n1} ${n1 === 1 ? "sessão" : "sessões"}. Nível 2 (todos os blocos planeados): ${n2} ${n2 === 1 ? "sessão" : "sessões"}.`);
+      L.push(`Nível 1 (mínimo de blocos): ${n1} ${n1 === 1 ? "sessão" : "sessões"}. Nível 2 (todos os blocos planeados): ${n2} ${n2 === 1 ? "sessão" : "sessões"}. Nível 3 (com correção): ${n3} ${n3 === 1 ? "sessão" : "sessões"}.`);
       L.push(`O prémio abriu em ${premios} de ${comBlocos.length} ${comBlocos.length === 1 ? "sessão" : "sessões"}.`);
       const todos = comBlocos.flatMap((d) => S(d).feitos);
       const acabei = todos.filter((f) => f.resposta === "acabei").length;
@@ -1664,6 +1890,27 @@ function gerarResumo(dados, hoje) {
       }
       L.push("(O carimbo de cada bloco ganha-se por começar e parar, nunca por acabar. A resposta é o que a criança disse, não uma medida do que consegue fazer.)");
       L.push("");
+
+      /* nível 3: só o que a app sabe — blocos de correção e pausas pedidas. Não sabe o
+         que estava errado nem quantas correções havia: o adulto assinala no papel. */
+      const corrs = todos.filter((f) => f.tipo === "correcao");
+      const sessCorr = comBlocos.filter((d) => S(d).feitos.some((f) => f.tipo === "correcao"));
+      const entreguesSem = comBlocos.filter((d) => S(d).nivel === 3 && S(d).semCorrecoes).length;
+      if (n3) {
+        L.push("A CORREÇÃO");
+        L.push(`Em ${n3} ${n3 === 1 ? "sessão" : "sessões"} do nível 3, houve bloco de correção em ${sessCorr.length} e o adulto não assinalou correções em ${entreguesSem}.`);
+        if (corrs.length) {
+          const mais = corrs.filter((f) => f.resposta === "mais").length;
+          const acab = corrs.filter((f) => f.resposta === "acabei").length;
+          L.push(`A criança começou e fechou ${corrs.length} ${corrs.length === 1 ? "bloco de correção" : "blocos de correção"}: disse «acabei a correção» em ${acab} e «preciso de mais tempo» em ${mais}.`);
+          const comPausa = corrs.filter((f) => (f.pausasCurtas || 0) > 0).length;
+          L.push(`Pediu uma pausa curta durante a correção em ${comPausa} de ${corrs.length} blocos.`);
+          const custou = corrs.filter((f) => f.porque === "corrigir").length;
+          if (custou) L.push(`Quando quis explicar, disse «custou-me corrigir» em ${custou} dos blocos.`);
+        }
+        L.push("(A app não sabe o que estava certo ou errado nem quantas correções havia: quem as assinala é o adulto, no papel. Pedir uma pausa curta é a criança a usar uma estratégia, não uma medida de dificuldade.)");
+        L.push("");
+      }
     }
 
     const comPergunta = dias.filter((d) => dados.sessoes[d].acabouTudo !== null && dados.sessoes[d].acabouTudo !== undefined);
@@ -1775,7 +2022,7 @@ function ExplicacaoAdultos() {
         </div>
       </div>
       <div>
-        <Rotulo>Dois níveis</Rotulo>
+        <Rotulo>Três níveis</Rotulo>
         <div className="mt-2 space-y-2 text-[13px]">
           <div className="rounded-xl border border-contorno bg-sup px-3 py-2.5">
             <span className="font-semibold">Nível 1 — começar e parar.</span> É o ponto de partida e o
@@ -1787,6 +2034,12 @@ function ExplicacaoAdultos() {
             quando se fazem todos os blocos planeados. Está fechado até a criança ver «Como funciona»
             (no ecrã da criança), e são os adultos que o ligam, quando o nível 1 já corre bem.
           </div>
+          <div className="rounded-xl border border-contorno bg-sup px-3 py-2.5">
+            <span className="font-semibold">Nível 3 — fazer e corrigir.</span> Depois dos blocos, o adulto
+            assinala <b>no papel</b> o que há para corrigir e a criança faz um bloco de correção, com uma
+            pausa curta de recuperação se custar. A aplicação não sabe o que está certo ou errado. Abre-se
+            depois de a criança ver «A correção» e só por decisão dos adultos, em consulta.
+          </div>
         </div>
       </div>
       <p className="text-[13px] text-sec">
@@ -1797,6 +2050,33 @@ function ExplicacaoAdultos() {
       <p className="text-[13px] text-sec">
         Tudo fica só neste telemóvel. Nada é enviado a ninguém e não há notificações.
       </p>
+    </div>
+  );
+}
+
+/* Versão curta, só para o primeiro ecrã: o resto (níveis) fica em «Como funciona», na área dos adultos. */
+function ExplicacaoCurta() {
+  const passos = [
+    ["✏️", "Escrever o dia", "A criança escreve o que há para fazer."],
+    ["⏱️", "Trabalhar em blocos", "Um bloco, uma pausa, outro bloco. O adulto fica ao pé."],
+    ["⭐", "Ganhar o carimbo", "No fim de cada bloco, um carimbo."],
+    ["🎁", "Abrir o prémio", "Tempo com um adulto, sempre diferente."],
+  ];
+  return (
+    <div className="space-y-4 text-[14px] leading-relaxed text-texto">
+      <p>
+        Serve para a <span className="font-semibold">parte difícil</span> dos trabalhos de casa, a que se
+        adia. O que se ganha é por <span className="font-semibold">começar e parar</span>, nunca por acabar.
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        {passos.map(([ic, t, c], i) => (
+          <div key={i} className="rounded-xl border border-contorno bg-sup px-3 py-3">
+            <div style={{ fontSize: 28, lineHeight: 1 }} aria-hidden="true">{ic}</div>
+            <div className="mt-2 text-[14px] font-semibold text-texto">{t}</div>
+            <div className="mt-0.5 text-[13px] text-sec">{c}</div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -2107,7 +2387,7 @@ function FolhaResumo({ dados, hoje, aoFechar }) {
   );
 }
 
-function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair, guardadoEm }) {
+function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair, guardadoEm, aoMostrarCorrecao }) {
   const [aberta, setAberta] = useState("disciplinas");
   /* «Guardado» aparece uns segundos depois de cada alteração: a app guarda sozinha,
      e sem este sinal parece que falta um botão. */
@@ -2280,9 +2560,10 @@ function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair, guardadoEm }
               <Rotulo>Nível</Rotulo>
               <div className="mt-2 space-y-2">
                 {[[1, "Nível 1 · começar e parar", "O prémio abre com um mínimo de blocos começados e fechados."],
-                  [2, "Nível 2 · cumprir os blocos planeados", "O prémio abre quando se fazem todos os blocos que a criança planeou."]].map(([n, t, nota]) => {
-                  const fechado = n === 2 && !cfg.comoFuncionaVisto;
-                  const ligado = (cfg.nivel === 2 ? 2 : 1) === n;
+                  [2, "Nível 2 · cumprir os blocos planeados", "O prémio abre quando se fazem todos os blocos que a criança planeou."],
+                  [3, "Nível 3 · fazer e corrigir", "Depois dos blocos, o adulto assinala no papel o que há para corrigir e a criança faz um bloco de correção. O prémio abre com todos os blocos e a correção, se houver."]].map(([n, t, nota]) => {
+                  const fechado = (n === 2 && !cfg.comoFuncionaVisto) || (n === 3 && !cfg.correcaoVista);
+                  const ligado = ([1, 2, 3].includes(cfg.nivel) ? cfg.nivel : 1) === n;
                   return (
                     <button key={n} disabled={fechado} onClick={() => mudar({ nivel: n })}
                       className={"w-full rounded-xl border px-3 py-2.5 text-left transicao " + (fechado ? "opacity-50" : "")}
@@ -2299,7 +2580,14 @@ function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair, guardadoEm }
                   da criança (o botão por baixo de «Começar»).
                 </div>
               )}
-              {cfg.comoFuncionaVisto && cfg.nivel !== 2 && niveis1ComPremio >= SESSOES_PARA_SUGERIR_NIVEL_2 && (
+              {!cfg.correcaoVista && (
+                <div className="mt-2 text-[12px] leading-relaxed text-laranja">
+                  O nível 3 ainda está fechado: abre depois de a criança ver «A correção», que
+                  explica como se recebe uma correção.
+                  <Botao className="mt-2 w-full" onClick={aoMostrarCorrecao}>Mostrar «A correção» à criança</Botao>
+                </div>
+              )}
+              {cfg.comoFuncionaVisto && (cfg.nivel || 1) === 1 && niveis1ComPremio >= SESSOES_PARA_SUGERIR_NIVEL_2 && (
                 <div className="mt-2 rounded-xl px-3 py-2.5 text-[12px] leading-relaxed"
                      style={{ background: "#D9700815", color: "#D97008" }}>
                   O prémio abriu em {niveis1ComPremio} sessões no nível 1. Pode ser altura de experimentar o
@@ -2307,7 +2595,30 @@ function VistaAdultos({ dados, hoje, atualizar, recarregar, aoSair, guardadoEm }
                   adultos, e podem voltar ao nível 1 em qualquer dia.
                 </div>
               )}
-              {cfg.nivel !== 2 && (
+              {(cfg.nivel === 3 || cfg.correcaoVista) && (
+                <div className="mt-4 space-y-3">
+                  <div>
+                    <div className="text-[12px] text-sec">Bloco de correção (nível 3), em minutos</div>
+                    <div className="mt-2 flex gap-1.5">
+                      {[5, 10, 15].map((n) => (
+                        <button key={n} onClick={() => mudar({ blocoCorrecao: n })}
+                          className={"flex-1 rounded-xl border py-2 text-[13px] transicao " +
+                            ((cfg.blocoCorrecao || 10) === n ? "border-transparent text-white" : "border-contorno bg-sup text-texto")}
+                          style={(cfg.blocoCorrecao || 10) === n ? { background: TIJOLO } : {}}>{n}</button>
+                      ))}
+                    </div>
+                    <div className="mt-2 flex items-center gap-2 text-[12px] text-sec">
+                      ou outro valor, de 5 a 25 minutos:
+                      <CampoNumero valor={cfg.blocoCorrecao || 10} min={5} max={25} aoConfirmar={(n) => mudar({ blocoCorrecao: n })}
+                        className="w-20 rounded-lg border border-contorno bg-sup px-3 py-2 text-[14px] text-texto outline-none focus:border-magenta" />
+                    </div>
+                  </div>
+                  <Opcao ligada={cfg.conferir} aoAlternar={() => mudar({ conferir: !cfg.conferir })}
+                         titulo="Pedir uma conferência antes de entregar"
+                         nota="Desligada por omissão. Três passos de autoverificação (reler, comparar, marcar uma dúvida), sem efeito no carimbo e fora do Resumo. Numa criança ansiosa ou perfecionista pode alimentar auto-observação excessiva: ligue-se só em consulta." />
+                </div>
+              )}
+              {(cfg.nivel || 1) === 1 && (
                 <div className="mt-4">
                   <div className="text-[12px] text-sec">Mínimo de blocos para o prémio (nível 1)</div>
                   <div className="mt-2 flex gap-1.5">
@@ -2421,13 +2732,16 @@ function Arranque({ aoComecar }) {
         Os trabalhos de casa<br />sem guerra
       </div>
       <div className="mt-2 text-[14px] text-sec">
-        Leiam isto uma vez, antes de a criança usar. Leva dois minutos.
+        Um minuto, antes de a criança usar.
       </div>
-      <div className="mt-5"><ExplicacaoAdultos /></div>
+      <div className="mt-5"><ExplicacaoCurta /></div>
       <div className="mt-5 rounded-xl bg-sup2 px-3 py-3 text-[13px] leading-relaxed text-texto">
         <span className="font-semibold">Fica no telemóvel de um adulto, mas quem toca é a criança.</span>{" "}
-        Antes do primeiro dia, mostrem-lhe «Como funciona» (aparece quando toca em «Começar»).
-        Juntem a app ao ecrã principal do telemóvel — é assim que os dados ficam seguros.
+        Juntem a app ao ecrã principal: é assim que os dados ficam seguros. Ficam só neste telemóvel e
+        nada é enviado a ninguém.
+      </div>
+      <div className="mt-3 text-[12px] text-sec">
+        Os níveis e o resto da explicação ficam na área dos adultos, em «Como funciona».
       </div>
       <div className="mt-7">
         <Campo etiqueta="Um código de quatro algarismos para a área dos adultos"
@@ -2446,7 +2760,7 @@ function App() {
   const [guardadoEm, setGuardadoEm] = useState(0);
   const [vista, setVista] = useState("crianca");
   const [aSessao, setASessao] = useState(false);
-  /* «Como funciona», para a criança: null | "ver" | "antes" (antes da primeira sessão) */
+  /* «Como funciona» / «A correção», para a criança: null | "ver" | "antes" | "corrigir" */
   const [ajuda, setAjuda] = useState(null);
   const hoje = hojeLogico();
 
@@ -2477,6 +2791,12 @@ function App() {
   if (aSessao) {
     return <><style>{ESTILO}</style><Sessao dados={dados} data={hoje} atualizar={atualizar} aoSair={() => setASessao(false)} /></>;
   }
+  if (ajuda === "corrigir") {
+    return <ComoCorrigir aoFechar={(percebi) => {
+      if (percebi) atualizar((d) => { d.config = { ...d.config, correcaoVista: true }; });
+      setAjuda(null);
+    }} />;
+  }
   if (ajuda) {
     return <ComoFunciona aoFechar={(percebi) => {
       if (percebi) atualizar((d) => { d.config = { ...d.config, comoFuncionaVisto: true }; });
@@ -2503,6 +2823,7 @@ function App() {
           <VistaCrianca dados={dados} data={hoje}
                         aoComecar={() => (dados.config.comoFuncionaVisto ? setASessao(true) : setAjuda("antes"))}
                         aoComoFunciona={() => setAjuda("ver")}
+                        aoCorrecao={() => setAjuda("corrigir")}
                         aoAdultos={() => setVista("porta")} />
         )}
         {vista === "porta" && (
@@ -2511,6 +2832,7 @@ function App() {
         )}
         {vista === "adultos" && (
           <VistaAdultos dados={dados} hoje={hoje} atualizar={atualizar} guardadoEm={guardadoEm}
+                        aoMostrarCorrecao={() => { setVista("crianca"); setAjuda("corrigir"); }}
                         recarregar={recarregar} aoSair={() => setVista("crianca")} />
         )}
       </main>

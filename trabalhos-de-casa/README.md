@@ -84,6 +84,16 @@ previstos (no mínimo 1), ou um número fixo definido pelos pais. Depois do mín
 planeados**. O nível 2 está fechado até a criança ver o ecrã **«Como funciona»** e são os pais que o
 ligam; a app sugere-o depois de 5 sessões com prémio no nível 1, mas nunca muda sozinha.
 
+**Nível 3 — fazer e corrigir.** Depois dos blocos de trabalho, a criança entrega ao adulto, que
+**assinala no papel** o que há para corrigir. A criança diz à app quais dos trabalhos do dia têm marcas
+(os feitos com adulto e os feitos por si) e faz **um só bloco de correção**, mais curto (10 minutos por
+omissão), com um botão **«preciso de uma pausa curta»** que abre um mini-guião de recuperação
+(reparei que me custa, respirei devagar, escolhi uma só coisa). Ganha o carimbo por **começar e parar**
+o bloco de correção. O prémio abre quando se fazem todos os blocos e a correção, se houver. Antes de
+entregar pode haver uma **conferência** de três passos (reler, comparar, marcar uma dúvida), **desligada
+por omissão**. O nível 3 está fechado até a criança ver o ecrã **«A correção»** (como se recebe uma
+correção) e só os pais o ligam.
+
 **«Como funciona»** — o momento de treino, para a criança, antes da primeira sessão e sempre
 acessível: o que vai fazer, partes e blocos, como se trabalha num bloco (material à frente, caneta na
 mão, só aquela parte, pedir ajuda), um treino de um minuto sem tempo e sem avaliação, o carimbo e o
@@ -183,6 +193,31 @@ guardados em cada sessão: mudá-los depois não reescreve o passado.
 **A app ensina a «estar a trabalhar num bloco» e não o mede.** Descreve-se em comportamentos (material,
 caneta, só aquela parte, pedir ajuda) e a criança não é avaliada por o fazer. Quem vê é o adulto ao pé.
 
+**A app nunca sabe o que está certo ou errado, nem quantas correções há.** No nível 3 quem assinala é o
+adulto, no papel. A app só estrutura o bloco de correção e a recuperação. Registar erros ou o número de
+correções transformava o nível 3 num instrumento de avaliação e punha o adulto outra vez no lugar de
+juiz, que é o que se está a tirar. O Resumo diz-o por escrito.
+
+**O carimbo da correção é por começar e parar, nunca por ter corrigido nem por ter ficado calma.**
+Premiar «aceitar a correção sem se desorganizar» obrigaria o adulto ou a app a julgar comportamento. Uma
+criança que se desorganiza, pede uma pausa curta e tenta na mesma ganha o carimbo. A pausa curta não
+custa nada.
+
+**A recuperação é uma estratégia que a criança usa, não uma medida.** O Resumo conta em quantos blocos
+de correção pediu uma pausa curta, com denominador, e diz que isso não mede dificuldade.
+
+**A conferência antes de entregar está desligada por omissão.** Monitorizar o próprio trabalho pode
+alimentar auto-observação excessiva em quem é ansioso ou perfecionista. Liga-se só em consulta, não tem
+efeito no carimbo e não entra no Resumo.
+
+**O nível 3 também olha para os trabalhos que a criança faz «por si» — decisão consciente.** Até aqui a
+app não monitorizava o que ela faz sozinha. No nível 3, esses trabalhos podem ser marcados como «com
+correções» para entrarem no bloco de correção, mas continua a não registar como os fez, quanto tempo
+levou nem quantas marcas tinham. Se se vir que isto pesa, volta-se ao âmbito anterior.
+
+**O nível 3 abre-se por decisão dos pais, nunca sozinho, e depois de a criança ver «A correção».**
+Pode voltar-se a qualquer nível, em qualquer dia, sem perder carimbos.
+
 **Convivência com o Pontos em Família:** os trabalhos pagam-se aqui, **ou** entram como meta lá,
 nunca as duas coisas. Caso contrário a mesma tarde é paga duas vezes.
 
@@ -225,6 +260,10 @@ app é para a parte que se adia —, mas num dia em que tudo corre bem não há 
 **Sair a meio da sessão:** os blocos já fechados ficam com o seu carimbo e, ao voltar, retoma-se no
 bloco seguinte. Mas o prémio só abre no fim da sessão: se a criança sair depois de atingir o mínimo
 do nível 1, vê o «já chega por hoje» ao fechar o bloco seguinte.
+
+**Nível 3: a app não verifica que o adulto assinalou nada.** Confia no que a criança e o adulto dizem
+(«há correções» / «não há nada a corrigir»). Se não houver correções, não há bloco de correção e o
+prémio abre com os blocos de trabalho.
 
 **Se a app for fechada a meio de um bloco, o bloco recomeça.** O relógio vive no ecrã e não é
 retomado. Não se perde o registo da sessão, mas perde-se o tempo daquele bloco.

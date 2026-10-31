@@ -1,5 +1,32 @@
 # Registo de alterações — Os trabalhos de casa sem guerra
 
+## 1.4 — 30 de outubro de 2026
+
+Acrescenta o **nível 3 — fazer e corrigir**. **A pasta, o endereço e os dados guardados não mudam;
+quem está no nível 1 ou 2 continua exatamente como estava.**
+
+- **Nível 3.** Depois dos blocos, a criança entrega ao adulto, que assinala no papel o que há para
+  corrigir. A criança diz quais dos trabalhos do dia têm marcas (também os feitos por si) e faz um
+  bloco de correção, mais curto (10 minutos por omissão; 5 a 25). O prémio abre com todos os blocos e a
+  correção, se houver. A app não sabe o que estava certo nem quantas correções havia.
+- **Carimbo por começar e parar o bloco de correção**, como nos outros blocos.
+- **«Preciso de uma pausa curta»** no bloco de correção: um mini-guião de recuperação (reparei que me
+  custa, respirei devagar, escolhi uma só coisa). Não custa o carimbo; o tempo que faltava fica guardado.
+- **«A correção»**, ecrã para a criança (4 passos, com um treino sem tempo). O nível 3 só se abre
+  depois de a criança o ver, e só os pais o ligam (botão na área dos adultos).
+- **Conferência antes de entregar**, de três passos, **desligada por omissão**, sem efeito no carimbo e
+  fora do Resumo.
+- Porquê opcional novo no bloco de correção: «custou-me corrigir».
+- **Resumo:** nível 3 contado com os outros e nova secção «A correção», só com o que a app sabe (blocos
+  de correção, respostas, pausas curtas pedidas), com denominador e sem percentagens.
+- Explicação para os adultos passa a «três níveis».
+- **Primeiro ecrã mais leve.** O arranque passou de cerca de 2000 px de texto a cerca de 1100 px: quatro
+  cartões com ícone (escrever o dia, blocos, carimbo, prémio), uma frase sobre o telemóvel e o código.
+  Os níveis e a explicação completa ficam em «Como funciona», na área dos adultos.
+- **Sem recompilar o CSS.** Só mudou o bloco da app.
+
+---
+
 ## 1.3 — 30 de outubro de 2026
 
 Mudança de desenho nos carimbos e no prémio. **A pasta, o endereço e os dados guardados não mudam:
