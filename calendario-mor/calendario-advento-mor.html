@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendário de Advento para Morzinho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2a0b14;--bg2:#3d1020;--gold:#e8c27a;--cream:#fbeee0;--rose:#c8465f;--door:#6e1b30;--door2:#8a2540}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg));color:var(--cream);font-family:Inter,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{text-align:center;padding:44px 20px 18px}
+.kicker{letter-spacing:.3em;text-transform:uppercase;font-size:12px;color:var(--gold)}
+h1{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(34px,7vw,60px);margin:10px 0 6px;line-height:1.05}
+h1 em{color:var(--rose);font-style:italic}
+.sub{max-width:520px;margin:0 auto;opacity:.85;line-height:1.5}
+.count{margin-top:16px;font-size:14px;color:var(--gold)}
+</style>
+<header>
+  <div class="kicker">5 a 31 de dezembro</div>
+  <h1>Advento para <em>Morzinho</em></h1>
+  <p class="sub">Uma porta por dia, só para adultos. Só abre a do dia, por isso nada de espreitar. 😏</p>
+  <div class="count" id="count"></div>
+</header>
+
+<style>
+main{max-width:860px;margin:0 auto;padding:10px 16px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.door{position:relative;aspect-ratio:1/1.1;border:0;border-radius:14px;cursor:pointer;color:var(--cream);
+ background:linear-gradient(145deg,var(--door2),var(--door));box-shadow:inset 0 0 0 1px rgba(232,194,122,.35),0 6px 14px rgba(0,0,0,.35);
+ font-family:'Playfair Display',serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .2s}
+.door:hover{transform:translateY(-3px)}
+.door .n{font-size:34px;line-height:1}
+.door .w{font-family:Inter,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.door.locked{opacity:.55}
+.door.today{box-shadow:inset 0 0 0 2px var(--gold),0 0 22px rgba(232,194,122,.45)}
+.door.done{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(232,194,122,.25)}
+.door .ic{font-size:18px;position:absolute;top:8px;right:10px}
+.shake{animation:sh .4s}
+@keyframes sh{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+</style>
+<main><div class="grid" id="grid"></div></main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(20,4,9,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.ov.on{display:flex}
+.card{max-width:440px;width:100%;background:linear-gradient(160deg,#4a1426,#2a0b14);border:1px solid rgba(232,194,122,.5);border-radius:20px;padding:34px 28px 26px;text-align:center;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.card .tag{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold)}
+.card .big{font-size:54px;margin:8px 0}
+.card h2{font-family:'Playfair Display',serif;font-weight:600;font-size:28px;margin:0 0 12px}
+.card p{line-height:1.6;font-size:17px;margin:0 0 22px}
+.btn{background:var(--gold);color:#3a0f1c;border:0;border-radius:999px;padding:10px 26px;font-weight:500;font-size:15px;cursor:pointer;font-family:inherit}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
+
+<script>
+const D=[
+[5,"💋","Desafio","Aquecimento","Um beijo de 10 segundos, cronometrado. Sem batotas e sem pressa depois. Pode ser já hoje, assim que as meninas estiverem distraídas ou a dormir."],
+[6,"💆","Vale","Massagem de domingo","15 minutos de massagem nas costas, com óleo e tudo, depois de as meninas adormecerem. Escolhes a hora, eu trato do resto."],
+[7,"🃏","Jogo","Cartas a dois","Uma partida de cartas, quando as meninas adormecerem. Quem perder paga uma prenda, escolhida pelo vencedor."],
+[8,"🌙","Segredo","Para levar no bolso","Hoje vais trabalhar de noite e eu fico a pensar em ti. Leva este segredo contigo: na tua próxima folga, tenho planos preparados com todo o cuidado. Já os podes ir imaginando."],
+[9,"🎲","Jogo","Verdade ou consequência, por mensagem","Quando acordares, respondes a três perguntas minhas por mensagem. As consequências cobram-se na primeira folga, e sou eu que as escolho."],
+[10,"🎁","Vale","Vale um pedido","Um pedido, só um, para usar nas próximas folgas, depois das meninas adormecerem. Eu decido se o aceito (spoiler: provavelmente aceito)."],
+[11,"😴","Mimo","Descansa primeiro","Hoje tenho o jantar da empresa e chego tarde, por isso o teu trabalho é descansar e pôr as meninas a dormir. Se ainda estiveres acordado quando eu chegar, cobro uma versão curta das consequências do dia 9. Se já estiveres a dormir, a dívida fica a render juros."],
+[12,"🍷","Encontro","Copo a dois","Depois da festa de Natal da Luísa e de as meninas adormecerem, um copo de vinho na sala, a falar baixinho e muito perto. Sem plateia e, prometo, sem dança."],
+[13,"🛋️","Vale","Sofá e cobertor","Depois do almoço em casa dos padrinhos da Júlia, quando a casa sossegar: filme à tua escolha e cobertor para dois. O toque é obrigatório, o filme é opcional."],
+[14,"🤫","Segredo","Uma pista","Hoje só te digo que escolhi com cuidado o que vou vestir por baixo da roupa. Boa sorte a concentrares-te no trabalho. Descobres quando as meninas adormecerem."],
+[15,"✍️","Desafio","Três coisas","Durante uma pausa, escreve no telemóvel três coisas que gostavas de fazer comigo antes do fim do ano. Eu escrevo outras três. À noite, trocamos."],
+[16,"📸","Segredo","Só para ti","Hoje, durante o turno, vais receber uma fotografia que é só tua. Podes guardá-la, mas não a mostres a ninguém."],
+[17,"🌙","Vale","Telemóveis fora","Hoje, ao deitar, os telemóveis ficam fora do quarto. A atenção toda é minha."],
+[18,"🍽️","Encontro","Jantar tardio a dois","Quando as meninas adormecerem, um jantar só nós, à luz das velas, sem pressa. Sem falar de trabalho nem de listas de tarefas. Veste-te para impressionar."],
+[19,"🕯️","Vale","Banho a dois","Velas, música baixinha e nenhum relógio, depois de as meninas dormirem. Amanhã só entras ao serviço às 20h, por isso não há pressa."],
+[20,"😘","Vale","Cinco beijos","Quando eu chegar a casa e tu saíres para o turno, tens direito a cinco beijos em cinco sítios à tua escolha. Com as meninas por perto, escolhe com discrição. O resto fica para a próxima folga."],
+[21,"🌌","Segredo","A noite mais longa do ano","Hoje é o solstício, a noite mais longa do ano, e logo tu estás a trabalhar. Vais ter de me compensar na folga."],
+[22,"💌","Desafio","Bilhete antes do turno","Antes de saíres para o trabalho, deixa-me um bilhete ou uma mensagem a dizer o que gostavas que acontecesse na tua primeira noite de folga. Eu leio assim que puder."],
+[23,"🔁","Vale","É a minha vez","Vens de três noites de turno, por isso hoje a massagem é para ti, depois de as meninas adormecerem. A música escolho eu."],
+[24,"🎄","Segredo","Consoada","Durante a ceia, um olhar que só tu vais perceber e um segredo ao ouvido quando ninguém estiver a ouvir. Comporta-te à mesa, se conseguires."],
+[25,"🎀","Surpresa","O melhor embrulho","Feliz Natal! A prenda a sério fica embrulhada até a casa sossegar. Só depois se abre."],
+[26,"📱","Desafio","Sem filtros","Durante o turno, manda-me uma mensagem a dizer o que achas mais irresistível em mim. Quero a versão sincera."],
+[27,"🦶","Mimo","Mimo para quem trabalhou 12 horas","Hoje chegas a casa e o jantar já está pronto, com massagem nos pés incluída. Sem pedir nada em troca. Por agora."],
+[28,"📝","Desafio","Bilhete para amanhã","Antes de deitares, deixa-me um bilhete debaixo da almofada a dizer o que vais fazer comigo amanhã, que é folga."],
+[29,"👑","Vale","Hoje mandas tu","Depois de as meninas adormecerem, podes pedir o que quiseres. Ou melhor, podes tentar."],
+[30,"📋","Desafio","Balanço do ano","O que mais gostámos de 2026? E três coisas maroto para repetir em 2027. Votamos juntos, quando as meninas adormecerem."],
+[31,"🥂","Surpresa","O primeiro de muitos","Brinde à meia-noite e o primeiro beijo do ano. Com a família por perto vai ter de ser discreto, mas prometo que vai ser memorável. O resto fica para 2027."]
+];
+
+const WD=["dom","seg","ter","qua","qui","sex","sáb"];
+const peek=location.hash==="#espreitar";
+const now=new Date();
+function status(d){
+  if(peek) return d===now.getDate()&&now.getMonth()===11&&now.getFullYear()===2026?"today":"open";
+  const y=now.getFullYear(),m=now.getMonth(),t=now.getDate();
+  if(y>2026) return "open";
+  if(y<2026||m<11) return "locked";
+  return d<t?"open":d===t?"today":"locked";
+}
+let seen={};try{seen=JSON.parse(localStorage.getItem("advento-maroto")||"{}")}catch(e){}
+const grid=document.getElementById("grid"),ov=document.getElementById("ov"),card=document.getElementById("card");
+function render(){
+  grid.innerHTML="";
+  D.forEach((x,i)=>{
+    const st=status(x[0]);
+    const b=document.createElement("button");
+    b.className="door "+(st==="locked"?"locked":st==="today"?"today":seen[x[0]]?"done":"");
+    const wd=WD[new Date(2026,11,x[0]).getDay()];
+    b.innerHTML='<span class="n">'+x[0]+'</span><span class="w">'+wd+'</span>'+(st!=="locked"&&seen[x[0]]?'<span class="ic">'+x[1]+'</span>':'');
+    b.onclick=()=>{
+      if(st==="locked"){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
+        show('<div class="big">🙈</div><h2>Ainda não…</h2><p>Esta porta só abre a '+x[0]+' de dezembro. A curiosidade também faz parte do jogo.</p>');return}
+      seen[x[0]]=1;try{localStorage.setItem("advento-maroto",JSON.stringify(seen))}catch(e){}
+      show('<div class="tag">'+x[2]+' · '+x[0]+' de dezembro</div><div class="big">'+x[1]+'</div><h2>'+x[3]+'</h2><p>'+x[4]+'</p>');
+      render();
+    };
+    grid.appendChild(b);
+  });
+  const left=D.filter(x=>status(x[0])==="locked").length;
+  document.getElementById("count").textContent=left===D.length?"A primeira porta abre a 5 de dezembro.":left===0?"Todas as portas estão abertas.":"Faltam "+left+" portas por abrir.";
+}
+function show(h){card.innerHTML=h+'<button class="btn" id="cl">Fechar</button>';ov.classList.add("on");document.getElementById("cl").onclick=()=>ov.classList.remove("on")}
+ov.onclick=e=>{if(e.target===ov)ov.classList.remove("on")};
+render();
+</script>
+</body>
+</html>
