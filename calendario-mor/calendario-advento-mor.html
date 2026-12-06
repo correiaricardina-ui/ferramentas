@@ -13,6 +13,12 @@
 body{margin:0;min-height:100vh;background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg));color:var(--cream);font-family:Inter,system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="apple-touch-icon" href="icone-mor.png">
+<link rel="icon" type="image/png" href="icone-mor.png">
+<meta name="theme-color" content="#162b4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Advento Mor">
 </head>
 <body>
 <style>
@@ -127,6 +133,15 @@ function render(){
 function show(h){card.innerHTML=h+'<button class="btn" id="cl">Fechar</button>';ov.classList.add("on");document.getElementById("cl").onclick=()=>ov.classList.remove("on")}
 ov.onclick=e=>{if(e.target===ov)ov.classList.remove("on")};
 render();
+</script>
+<script>
+try{
+  var u=new URL("icone-mor.png",location.href).href;
+  var m={name:"Calendário de Advento para Morzinho",short_name:"Advento Mor",start_url:location.href.split("#")[0],display:"standalone",background_color:"#162b4b",theme_color:"#162b4b",icons:[{src:u,sizes:"512x512",type:"image/png"}]};
+  var l=document.createElement("link");l.rel="manifest";
+  l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));
+  document.head.appendChild(l);
+}catch(e){}
 </script>
 </body>
 </html>

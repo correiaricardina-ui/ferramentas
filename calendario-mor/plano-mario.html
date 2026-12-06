@@ -13,6 +13,12 @@
 body{margin:0;min-height:100vh;background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg));color:var(--cream);font-family:Inter,system-ui,sans-serif;line-height:1.5}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="apple-touch-icon" href="icone-plano.png">
+<link rel="icon" type="image/png" href="icone-plano.png">
+<meta name="theme-color" content="#1f453b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plano Advento">
 </head>
 <body>
 <style>
@@ -193,6 +199,15 @@ function render(){
   DIAS.forEach(y=>L.appendChild(cartao(y,false)));
 }
 render();
+</script>
+<script>
+try{
+  var u=new URL("icone-plano.png",location.href).href;
+  var m={name:"Plano do Morzinho",short_name:"Plano Advento",start_url:location.href.split("#")[0],display:"standalone",background_color:"#1f453b",theme_color:"#1f453b",icons:[{src:u,sizes:"512x512",type:"image/png"}]};
+  var l=document.createElement("link");l.rel="manifest";
+  l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));
+  document.head.appendChild(l);
+}catch(e){}
 </script>
 </body>
 </html>
