@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Plano do Morzinho: o que fazer e enviar, dia a dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2a0b14;--bg2:#3d1020;--gold:#e8c27a;--cream:#fbeee0;--rose:#c8465f;--card:rgba(255,255,255,.06);--line:rgba(232,194,122,.28)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg));color:var(--cream);font-family:Inter,system-ui,sans-serif;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{text-align:center;padding:34px 18px 8px}
+.kicker{letter-spacing:.28em;text-transform:uppercase;font-size:12px;color:var(--gold)}
+h1{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(28px,6vw,44px);margin:8px 0 4px;line-height:1.1}
+h1 em{color:var(--rose);font-style:italic}
+.sub{max-width:520px;margin:0 auto;opacity:.8;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:12px 14px 70px}
+.hoje{border:1px solid var(--gold);border-radius:18px;padding:16px 16px 6px;margin:14px 0 22px;background:rgba(232,194,122,.07)}
+.hoje h2{margin:0 0 8px;font-family:'Playfair Display',serif;font-size:20px;color:var(--gold)}
+h3.sec{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:22px 4px 8px}
+</style>
+<header>
+  <div class="kicker">Só para a Ricardina</div>
+  <h1>Plano do <em>Morzinho</em></h1>
+  <p class="sub">O que preparar e enviar em cada dia, com os textos prontos a copiar. Marque o que já fez.</p>
+</header>
+<main>
+  <div id="hoje"></div>
+  <h3 class="sec">Todos os dias</h3>
+  <div id="lista"></div>
+</main>
+
+<style>
+details.dia{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;overflow:hidden}
+details.dia[open]{border-color:var(--gold)}
+details.dia.feito{opacity:.6}
+summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:12px;align-items:center}
+summary::-webkit-details-marker{display:none}
+.num{font-family:'Playfair Display',serif;font-size:26px;min-width:38px;text-align:center;line-height:1}
+.num small{display:block;font-family:Inter,sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.tit{flex:1}
+.tit b{display:block;font-weight:500}
+.tit span{font-size:12px;opacity:.7}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--gold);white-space:nowrap}
+.corpo{padding:2px 14px 14px}
+.corpo h4{margin:14px 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:500}
+.prep label{display:flex;gap:10px;align-items:flex-start;padding:4px 0;font-size:15px;cursor:pointer}
+.prep input{margin-top:5px;accent-color:#e8c27a}
+.msg{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.msg .q{font-size:12px;color:var(--gold);margin-bottom:4px}
+.msg pre{margin:0;white-space:pre-wrap;font-family:inherit;font-size:15px;user-select:all}
+.msg .ex{font-size:13px;opacity:.8;margin-top:6px}
+.btn{background:var(--gold);color:#3a0f1c;border:0;border-radius:999px;padding:6px 16px;font-weight:500;font-size:13px;cursor:pointer;font-family:inherit;margin-top:8px}
+.nota{font-size:14px;opacity:.85;margin:8px 0 0}
+.feitobar{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}
+.feitobar input{accent-color:#e8c27a}
+.vazio{opacity:.7;font-size:14px;margin:6px 0}
+</style>
+
+<script>
+const DIAS=[
+{d:5,ctx:"folga",t:"Aquecimento",prep:["Usar o cronómetro do telemóvel para o beijo de 10 segundos."],send:[]},
+{d:6,ctx:"folga",t:"Massagem de domingo",prep:["Preparar o óleo de massagem.","Depois de as meninas adormecerem: 15 minutos de massagem nas costas."],send:[]},
+{d:7,ctx:"folga",t:"Chocolate e beijos",prep:["Chocolate quente ou uma tablete de chocolate, para depois de as meninas adormecerem.","Cada trago ou cada quadrado exige um beijo."],send:[]},
+{d:8,ctx:"feriado, turno da noite",t:"Lancheira surpresa",prep:["De manhã, antes de sair: pôr na lancheira o chocolate e o bilhete."],send:[
+ {q:"Bilhete para escrever à mão",x:"Bom turno, Morzinho. O chocolate é para te dar energia. O bilhete é para te lembrar que, quando chegar a folga, tenho planos para ti. Aguenta-te bem. Beijo."}]},
+{d:9,ctx:"turno da noite",t:"Verdade ou consequência, por mensagem",prep:[],send:[
+ {q:"Enviar quando ele costuma acordar",x:"Verdade ou consequência, ronda de hoje. Responde às três:\n1. Qual foi o momento em que mais me desejaste este ano?\n2. Qual é a peça de roupa minha de que mais gostas?\n3. O que gostavas que eu fizesse mais vezes?\nConsequência de hoje, à distância: um áudio teu de 10 segundos, a dizer-me ao ouvido uma coisa que só se diz em voz baixa. As outras consequências cobram-se na primeira folga."}],
+ nota:"Consequências a escolher para a folga: um beijo de 30 segundos, uma massagem de 5 minutos, ele escolhe o filme da noite, ou diz três coisas de que gosta em si com os olhos fechados."},
+{d:10,ctx:"turno da noite",t:"Vale um pedido",prep:[],send:[
+ {q:"Enviar quando ele costuma acordar",x:"Hoje tens direito a um pedido. Manda-me o teu por mensagem. Eu respondo sim, não ou talvez. Se for sim, cumpre-se na próxima folga, depois de as meninas adormecerem."},
+ {q:"Resposta se for sim",x:"Aceite. Fica marcado para a próxima folga."},
+ {q:"Resposta se for talvez",x:"Interessante. Preciso de mais pormenores e de uma negociação."},
+ {q:"Resposta se for não",x:"Ambicioso demais para já. Propõe uma versão mais pequena e logo vemos."}]},
+{d:11,ctx:"folga depois da noite, jantar da empresa",t:"Nota do vestido",prep:["Tirar a fotografia antes de sair para o jantar e enviá-la em visualização única."],send:[
+ {q:"Enviar com a fotografia",x:"Antes de ir: o veredicto é teu. De 0 a 10, mas só se aceitam notas a partir do 9."}],
+ nota:"Ao chegar, se ele estiver acordado, cobrar uma consequência curta do dia 9: o beijo de 30 segundos ou os três elogios de olhos fechados."},
+{d:12,ctx:"folga, trabalha de manhã, festa da Luísa às 14h30",t:"Copo a dois",prep:["Vinho e duas taças.","Para depois da festa de Natal da Luísa e de as meninas adormecerem."],send:[]},
+{d:13,ctx:"folga, almoço em casa dos padrinhos da Júlia",t:"Sofá e cobertor",prep:["Cobertor no sofá; ele escolhe o filme.","Depois do almoço, quando a casa sossegar."],send:[]},
+{d:14,ctx:"turno de dia",t:"Charadas por mensagem",prep:["Deixar as três charadas agendadas ou prontas: 10h, 13h e 16h."],send:[
+ {q:"Charada 1 (10h)",x:"Dá luz mas não é lâmpada. Quanto mais brilha, mais pequena fica. O que é?",e:"Resposta: vela.\nSe acertar: «Acertaste. Na folga, vai haver muitas à nossa volta.»\nSe errar: «Está em muitos bolos de aniversário.»"},
+ {q:"Charada 2 (13h)",x:"É quente, tem espuma e é onde o tempo para. O que é?",e:"Resposta: banho.\nSe acertar: «Acertaste. Vai ter lugar para duas pessoas.»\nSe errar: «Aquece-se, enche-se e cheira a sabonete.»"},
+ {q:"Charada 3 (16h)",x:"Cabe numa boca, não se come, e quem o dá fica sempre a dever outro. O que é?",e:"Resposta: beijo.\nSe acertar: «Acertaste. Este vale mesmo um: cobro-o assim que nos virmos.»\nSe errar: «Acontece quando duas bocas se encontram.»"},
+ {q:"Mensagem final, depois das três respostas",x:"Acertaste as três. O prémio é um beijo, a cobrar assim que nos virmos. Quanto à surpresa: velas, um banho e muito pouco tempo para pensar noutra coisa. O resto descobres na folga."}]},
+{d:15,ctx:"turno de dia",t:"Três coisas",prep:["Depois de receber as dele, escrever as suas três."],send:[
+ {q:"Enviar durante o turno",x:"Durante uma pausa, escreve-me por mensagem três coisas que gostavas de fazer comigo antes do fim do ano. Quando receber as tuas, envio-te as minhas três."}]},
+{d:16,ctx:"turno de dia",t:"Só para ti",prep:["Tirar a fotografia e enviá-la a meio do turno, em visualização única."],send:[
+ {q:"Enviar com a fotografia",x:"Esta fotografia é só tua. Podes guardá-la, mas não a mostres a ninguém."}]},
+{d:17,ctx:"folga",t:"Vinte perguntas",prep:["Escolher cinco perguntas do banco abaixo (ou inventar as suas)."],send:[
+ {q:"Enviar ao fim da tarde",x:"Hoje, quando as meninas adormecerem: telemóveis fora e vinte perguntas. Cada um traz cinco. Não vale passar."}],
+ banco:["Qual é o teu momento preferido do dia comigo?","O que é que eu faço que te deixa sem reação?","Qual é a peça de roupa minha de que mais gostas?","Onde gostas mais de ser beijado?","Qual foi o beijo mais memorável que já demos?","Se tivéssemos uma noite sem horários, o que fazias primeiro?","O que gostavas que eu te dissesse mais vezes?","Qual foi a primeira coisa que reparaste em mim?","Qual é a coisa mais marota que já pensaste fazer comigo?","O que é que te faz sentir mais desejado por mim?","Qual é o meu cheiro de que mais gostas?","Que música te lembra de mim e porquê?","O que gostavas de experimentar juntos e nunca dissemos em voz alta?","Qual foi o nosso momento mais divertido a dois?","O que é que eu faço ao fim do dia que mais te agrada?"]},
+{d:18,ctx:"folga",t:"Jantar tardio a dois",prep:["Prato simples para comer depois das 21h30.","Velas na mesa.","Escolher a roupa."],send:[]},
+{d:19,ctx:"folga",t:"Banho a dois",prep:["Velas, toalhas e uma playlist baixinha.","Amanhã ele só entra ao serviço às 20h."],send:[]},
+{d:20,ctx:"turno da noite",t:"Vale de cinco beijos",prep:[],send:[
+ {q:"Enviar quando ele costuma acordar",x:"Hoje tens direito a cinco beijos. Manda-me os cinco sítios onde os queres, só os nomes, sem pormenores. Eu confirmo, ou vetamos um ou outro. Os beijos cobram-se na primeira folga."},
+ {q:"Resposta se aprovar",x:"Aprovados os cinco. Dívida registada."},
+ {q:"Resposta se vetar",x:"Vetado o número tal. Propõe outro sítio."}]},
+{d:21,ctx:"turno da noite",t:"Um pedaço de mim",prep:["De manhã, antes de sair: borrifar o lenço com o seu perfume e meter no bolso do casaco dele.","Opcional: um papelinho com «Para a noite parecer menos longa.»"],send:[]},
+{d:22,ctx:"turno da noite",t:"Bilhete antes do turno",prep:[],send:[
+ {q:"Enviar quando ele costuma acordar",x:"Antes de saíres, deixa-me um bilhete ou uma mensagem a dizer o que gostavas que acontecesse na tua primeira noite de folga. Eu leio assim que puder."}]},
+{d:23,ctx:"folga depois da noite",t:"É a minha vez",prep:["Óleo e música para a massagem dele, depois de as meninas adormecerem."],send:[]},
+{d:24,ctx:"dia de família",t:"Visco",prep:["De manhã: pendurar o visco ou azevinho no corredor ou na cozinha."],send:[],
+ nota:"Segredo ao ouvido durante a ceia, à escolha: «A prenda a sério só começa quando a casa sossegar.», «Hoje estás irresistível.» ou «Estou a contar as horas.»"},
+{d:25,ctx:"dia de família",t:"Embrulho só para ti",prep:["Embrulho pequeno, com o conteúdo à sua escolha.","Entregar em mãos, para ele abrir sozinho."],send:[
+ {q:"Cartão para escrever",x:"Feliz Natal, Morzinho. A prenda a sério está num sítio onde ninguém nos incomoda e onde as meninas não entram sem bater. A hora é quando a casa sossegar."}]},
+{d:26,ctx:"turno de dia",t:"Sem filtros",prep:[],send:[
+ {q:"Enviar durante o turno",x:"Durante o turno, manda-me uma mensagem a dizer o que achas mais irresistível em mim. Eu respondo com a mesma moeda."},
+ {q:"Quando ele responder, enviar a sua versão",x:"Aqui vai a minha versão sem filtros. Ficamos quites."}],
+ nota:"A sua versão: três coisas que acha irresistíveis nele."},
+{d:27,ctx:"turno de dia",t:"Jantar à espera",prep:["Quando chegar às 18h: prato favorito dele no forno, com o bilhete por cima.","Escrever o vale num papel."],send:[
+ {q:"Bilhete para pôr por cima do prato",x:"Bem-vindo a casa, Morzinho. Come com calma. O resto do mimo fica guardado: um vale de massagem nos ombros e nas costas, a cobrar na próxima folga."},
+ {q:"Texto do vale",x:"Vale uma massagem de 15 minutos nos ombros e nas costas. Válido na próxima folga."}]},
+{d:28,ctx:"turno de dia",t:"Bilhete para amanhã",prep:[],send:[
+ {q:"Enviar ao fim da tarde",x:"Antes de deitares, deixa-me um bilhete debaixo da almofada a dizer o que vais fazer comigo amanhã, que é folga."}]},
+{d:29,ctx:"folga",t:"Hoje mandas tu",prep:["Depois de as meninas adormecerem, ele faz o pedido e a Ricardina decide."],send:[]},
+{d:30,ctx:"folga",t:"Balanço do ano",prep:[],send:[
+ {q:"Enviar ao fim da tarde",x:"Hoje, depois das meninas adormecerem: o que mais gostámos de 2026, e três coisas maroto para repetir em 2027. Votamos juntos."}],
+ nota:"Perguntas de apoio: o melhor momento do ano, o mais divertido, o mais romântico, e o que experimentámos de novo."},
+{d:31,ctx:"dia de família",t:"A passa secreta",prep:["12 passas para cada pessoa presente na passagem de ano."],send:[
+ {q:"Dizer-lhe baixinho à meia-noite",x:"Das doze passas, uma é só nossa. Ao comê-la, pede o desejo mais maroto para 2027. Depois dizemos um ao outro ao ouvido."}]}
+];
+const WD=["dom","seg","ter","qua","qui","sex","sáb"];
+let S={};try{S=JSON.parse(localStorage.getItem("plano-mario")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("plano-mario",JSON.stringify(S))}catch(e){}}
+const now=new Date();
+const hojeD=(now.getFullYear()===2026&&now.getMonth()===11)?now.getDate():(now<new Date(2026,11,5)?5:99);
+function copiar(txt,b){
+  const ok=()=>{const o=b.textContent;b.textContent="Copiado";setTimeout(()=>b.textContent=o,1400)};
+  try{navigator.clipboard.writeText(txt).then(ok,()=>falha(txt,b,ok))}catch(e){falha(txt,b,ok)}
+}
+function falha(txt,b,ok){
+  try{const t=document.createElement("textarea");t.value=txt;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();const r=document.execCommand("copy");document.body.removeChild(t);if(r){ok();return}}catch(e){}
+  b.textContent="Toque no texto para o selecionar";
+}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function corpo(x){
+  const c=el("div","corpo");
+  if(x.prep&&x.prep.length){
+    c.appendChild(el("h4",null,"Preparar"));
+    const p=el("div","prep");
+    x.prep.forEach((t,i)=>{
+      const l=el("label"),k=el("input");k.type="checkbox";k.checked=!!S["p"+x.d+"_"+i];
+      k.onchange=()=>{S["p"+x.d+"_"+i]=k.checked;save()};
+      l.appendChild(k);l.appendChild(el("span",null,t));p.appendChild(l);
+    });
+    c.appendChild(p);
+  }
+  if(x.send&&x.send.length){
+    c.appendChild(el("h4",null,"Enviar ou escrever"));
+    x.send.forEach(s=>{
+      const m=el("div","msg");m.appendChild(el("div","q",s.q));
+      m.appendChild(el("pre",null,s.x));
+      if(s.e)m.appendChild(el("div","ex",s.e)).style.whiteSpace="pre-wrap";
+      const b=el("button","btn","Copiar");b.onclick=()=>copiar(s.x,b);m.appendChild(b);
+      c.appendChild(m);
+    });
+  }
+  if(x.banco){
+    c.appendChild(el("h4",null,"Banco de perguntas"));
+    const m=el("div","msg"),txt=x.banco.map((q,i)=>(i+1)+". "+q).join("\n");
+    m.appendChild(el("pre",null,txt));
+    const b=el("button","btn","Copiar lista");b.onclick=()=>copiar(txt,b);m.appendChild(b);
+    c.appendChild(m);
+  }
+  if(x.nota)c.appendChild(el("p","nota",x.nota));
+  if(!(x.prep&&x.prep.length)&&!(x.send&&x.send.length)&&!x.nota)c.appendChild(el("p","vazio","Nada a enviar nem a preparar."));
+  const f=el("label","feitobar"),k=el("input");k.type="checkbox";k.checked=!!S["d"+x.d];
+  k.onchange=()=>{S["d"+x.d]=k.checked;save();render()};
+  f.appendChild(k);f.appendChild(el("span",null,"Dia concluído"));c.appendChild(f);
+  return c;
+}
+function cartao(x,aberto){
+  const d=el("details","dia"+(S["d"+x.d]?" feito":""));if(aberto)d.open=true;
+  const s=el("summary"),n=el("div","num",String(x.d));
+  n.appendChild(el("small",null,WD[new Date(2026,11,x.d).getDay()]));
+  const t=el("div","tit");t.appendChild(el("b",null,x.t));t.appendChild(el("span",null,x.ctx));
+  s.appendChild(n);s.appendChild(t);
+  const nm=(x.send||[]).length,np=(x.prep||[]).length;
+  s.appendChild(el("span","tag",nm?"enviar":np?"preparar":"sem tarefas"));
+  d.appendChild(s);d.appendChild(corpo(x));return d;
+}
+function render(){
+  const H=document.getElementById("hoje"),L=document.getElementById("lista");H.innerHTML="";L.innerHTML="";
+  const x=DIAS.find(y=>y.d===hojeD);
+  if(x){const b=el("div","hoje");b.appendChild(el("h2",null,"Hoje, dia "+x.d));const d=cartao(x,true);d.style.border="0";d.style.background="transparent";b.appendChild(d);H.appendChild(b)}
+  DIAS.forEach(y=>L.appendChild(cartao(y,false)));
+}
+render();
+</script>
+</body>
+</html>
