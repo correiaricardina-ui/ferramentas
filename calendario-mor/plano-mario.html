@@ -99,32 +99,30 @@ const DIAS=[
  {q:"Enviar durante o turno",x:"Durante uma pausa, escreve-me por mensagem três coisas que gostavas de fazer comigo antes do fim do ano. Quando receber as tuas, envio-te as minhas três."}]},
 {d:16,ctx:"turno de dia",t:"Só para ti",prep:["Tirar a fotografia e enviá-la a meio do turno, em visualização única."],send:[
  {q:"Enviar com a fotografia",x:"Esta fotografia é só tua. Podes guardá-la, mas não a mostres a ninguém."}]},
-{d:17,ctx:"folga",t:"Vinte perguntas",prep:["Escolher cinco perguntas do banco abaixo (ou inventar as suas)."],send:[
- {q:"Enviar ao fim da tarde",x:"Hoje, quando as meninas adormecerem: telemóveis fora e vinte perguntas. Cada um traz cinco. Não vale passar."}],
+{d:17,ctx:"folga",t:"Dez perguntas por SMS",prep:["Escolher cinco perguntas do banco abaixo (ou inventar as suas).","A porta dele diz «Vinte perguntas» e cinco cada: enviar a mensagem de correção, com cinco perguntas suas."],send:[
+ {q:"Enviar ao fim da tarde (mensagem de correção, jogo por SMS)",x:"Correção do calendário: afinal são dez perguntas, cinco de cada um e não vale passar 😅 Hoje joga-se por SMS.\n\nBLOCO 1, as minhas para ti (responde-me):\n1. Qual é o teu momento preferido do dia comigo?\n2. Qual é a peça de roupa minha de que mais gostas?\n3. Se tivéssemos uma noite sem horários, o que fazias primeiro?\n4. O que é que te faz sentir mais desejado por mim?\n5. O que gostavas de experimentar juntos e nunca dissemos em voz alta?\n\nBLOCO 2, as tuas para mim. Se não tiveres ideias, usa estas (ou inventa as tuas):\n1. Qual foi a primeira coisa que reparaste em mim?\n2. Qual é o meu cheiro de que mais gostas?\n3. Que música te lembra de mim e porquê?\n4. O que é que eu faço ao fim do dia que mais te agrada?\n5. Qual é a coisa mais marota que já pensaste fazer comigo?\n\nAs respostas discutem-se depois, quando as meninas adormecerem (se ainda formos funcionais 😂). Se não der, fica para sábado. Sinceridade total 😏"}],
  banco:["Qual é o teu momento preferido do dia comigo?","O que é que eu faço que te deixa sem reação?","Qual é a peça de roupa minha de que mais gostas?","Onde gostas mais de ser beijado?","Qual foi o beijo mais memorável que já demos?","Se tivéssemos uma noite sem horários, o que fazias primeiro?","O que gostavas que eu te dissesse mais vezes?","Qual foi a primeira coisa que reparaste em mim?","Qual é a coisa mais marota que já pensaste fazer comigo?","O que é que te faz sentir mais desejado por mim?","Qual é o meu cheiro de que mais gostas?","Que música te lembra de mim e porquê?","O que gostavas de experimentar juntos e nunca dissemos em voz alta?","Qual foi o nosso momento mais divertido a dois?","O que é que eu faço ao fim do dia que mais te agrada?"]},
-{d:18,ctx:"folga",t:"Jantar tardio a dois",prep:["Prato simples para comer depois das 21h30.","Velas na mesa.","Escolher a roupa."],send:[]},
-{d:19,ctx:"folga",t:"Banho a dois",prep:["Velas, toalhas e uma playlist baixinha.","Amanhã ele só entra ao serviço às 20h."],send:[]},
-{d:20,ctx:"turno da noite",t:"Vale de cinco beijos",prep:[],send:[
- {q:"Enviar quando ele costuma acordar",x:"Hoje tens direito a cinco beijos. Manda-me os cinco sítios onde os queres, só os nomes, sem pormenores. Eu confirmo, ou vetamos um ou outro. Os beijos cobram-se na primeira folga."},
- {q:"Resposta se aprovar",x:"Aprovados os cinco. Dívida registada."},
- {q:"Resposta se vetar",x:"Vetado o número tal. Propõe outro sítio."}]},
+{d:18,ctx:"folga",t:"Cinco minutos só nossos",prep:["Chega a casa depois das 20h: jantar com as meninas como sempre.","Depois de a casa se deitar: telemóveis longe, cinco minutos de abraço na cama e cada um diz uma coisa de que gostou nesta semana."],send:[]},
+{d:19,ctx:"folga",t:"Banho a dois",prep:["Velas, toalhas e uma playlist baixinha, para depois de as meninas adormecerem.","Amanhã ele só sai de casa às 19h."],send:[]},
+{d:20,ctx:"turno da noite",t:"Vale de cinco beijos",prep:["Deixar à mão um papel e uma caneta, onde as meninas não leiam.","Ele escreve os cinco sítios e entrega-lhe em mão antes de sair, às 19h.","Confirmar ou vetar um ou outro, em voz baixa."],send:[]},
 {d:21,ctx:"turno da noite",t:"Um pedaço de mim",prep:["De manhã, antes de sair: borrifar o lenço com o seu perfume e meter no bolso do casaco dele.","Opcional: um papelinho com «Para a noite parecer menos longa.»"],send:[]},
-{d:22,ctx:"turno da noite",t:"Bilhete antes do turno",prep:[],send:[
- {q:"Enviar quando ele costuma acordar",x:"Antes de saíres, deixa-me um bilhete ou uma mensagem a dizer o que gostavas que acontecesse na tua primeira noite de folga. Eu leio assim que puder."}]},
+{d:22,ctx:"turno da noite",t:"Mensagem antes do turno",prep:[],send:[
+ {q:"Enviar quando ele costuma acordar",x:"Antes de saíres, manda-me uma mensagem a dizer o que gostavas que acontecesse na tua primeira noite de folga. Eu leio assim que puder."}]},
 {d:23,ctx:"folga depois da noite",t:"É a minha vez",prep:["Óleo e música para a massagem dele, depois de as meninas adormecerem."],send:[]},
-{d:24,ctx:"dia de família",t:"Visco",prep:["De manhã: pendurar o visco ou azevinho no corredor ou na cozinha."],send:[],
- nota:"Segredo ao ouvido durante a ceia, à escolha: «A prenda a sério só começa quando a casa sossegar.», «Hoje estás irresistível.» ou «Estou a contar as horas.»"},
-{d:25,ctx:"dia de família",t:"Embrulho só para ti",prep:["Embrulho pequeno, com o conteúdo à sua escolha.","Entregar em mãos, para ele abrir sozinho."],send:[
- {q:"Cartão para escrever",x:"Feliz Natal, Morzinho. A prenda a sério está num sítio onde ninguém nos incomoda e onde as meninas não entram sem bater. A hora é quando a casa sossegar."}]},
+{d:24,ctx:"dia de família",t:"Mensagem só para ele",prep:["Nada de papéis à vista, por causa das meninas: tudo vai para o telemóvel dele.","Enviar a meio da ceia, com o telemóvel dele em silêncio."],send:[
+ {q:"Enviar durante a ceia (à escolha)",x:"Estou a contar as horas."},
+ {q:"Alternativa",x:"Hoje estás irresistível."},
+ {q:"Alternativa",x:"A prenda a sério só começa quando a casa sossegar."}]},
+{d:25,ctx:"dia de família",t:"Embrulho só para ti",prep:["Embrulho pequeno, fechado e sem nada escrito à vista, por causa das meninas.","Entregar em mão, para ele abrir sozinho.","O texto vai por mensagem para o telemóvel dele, mais tarde."],send:[
+ {q:"Enviar por mensagem, quando ele já tiver aberto o embrulho",x:"Feliz Natal, Morzinho. A prenda a sério está num sítio onde ninguém nos incomoda e onde as meninas não entram sem bater. A hora é quando a casa sossegar."}]},
 {d:26,ctx:"turno de dia",t:"Sem filtros",prep:[],send:[
  {q:"Enviar durante o turno",x:"Durante o turno, manda-me uma mensagem a dizer o que achas mais irresistível em mim. Eu respondo com a mesma moeda."},
  {q:"Quando ele responder, enviar a sua versão",x:"Aqui vai a minha versão sem filtros. Ficamos quites."}],
  nota:"A sua versão: três coisas que acha irresistíveis nele."},
-{d:27,ctx:"turno de dia",t:"Jantar à espera",prep:["Quando chegar às 18h: prato favorito dele no forno, com o bilhete por cima.","Escrever o vale num papel."],send:[
- {q:"Bilhete para pôr por cima do prato",x:"Bem-vindo a casa, Morzinho. Come com calma. O resto do mimo fica guardado: um vale de massagem nos ombros e nas costas, a cobrar na próxima folga."},
- {q:"Texto do vale",x:"Vale uma massagem de 15 minutos nos ombros e nas costas. Válido na próxima folga."}]},
-{d:28,ctx:"turno de dia",t:"Bilhete para amanhã",prep:[],send:[
- {q:"Enviar ao fim da tarde",x:"Antes de deitares, deixa-me um bilhete debaixo da almofada a dizer o que vais fazer comigo amanhã, que é folga."}]},
+{d:27,ctx:"turno de dia",t:"Jantar à espera",prep:["Quando chegar às 18h: prato favorito dele no forno.","Nada de papéis: o vale vai por mensagem para o telemóvel dele."],send:[
+ {q:"Mensagem para ele ver ao chegar",x:"Bem-vindo a casa, Morzinho. Come com calma. O resto do mimo fica guardado: um vale de massagem nos ombros, nas costas e onde mais quiseres. Válido na próxima folga."}]},
+{d:28,ctx:"turno de dia",t:"Mensagem para amanhã",prep:[],send:[
+ {q:"Enviar ao fim da tarde",x:"Antes de deitares, manda-me uma mensagem a dizer o que vais fazer comigo amanhã, que é folga."}]},
 {d:29,ctx:"folga",t:"Hoje mandas tu",prep:["Depois de as meninas adormecerem, ele faz o pedido e a Ricardina decide."],send:[]},
 {d:30,ctx:"folga",t:"Balanço do ano",prep:[],send:[
  {q:"Enviar ao fim da tarde",x:"Hoje, depois das meninas adormecerem: o que mais gostámos de 2026, e três coisas maroto para repetir em 2027. Votamos juntos."}],
