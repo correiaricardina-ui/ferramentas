@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: theme('fontFamily.sans');
+    background: theme('colors.fundo');
+    color: theme('colors.texto');
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { text-align: inherit; }
+  :focus-visible { outline: 2px solid #7B5BD6; outline-offset: 2px; }
+  input, textarea { font-family: inherit; }
+}
+
+@layer components {
+  .transicao { transition: background-color .15s ease, color .15s ease, transform .15s ease, opacity .15s ease; }
+  .subir { animation: subir .22s ease-out; }
+  @keyframes subir { from { transform: translateY(14px); opacity: .6 } to { transform: none; opacity: 1 } }
+  .colunas > div { column-count: 2; column-gap: .75rem; }
+  .colunas > div > * { break-inside: avoid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
